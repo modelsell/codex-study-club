@@ -29,12 +29,12 @@ export default function Home() {
             </div>
             <article className={styles.coverStory}>
               <div className={styles.coverTop}><span>{editorial.feature.eyebrow}</span><span>FIELDNOTES / 01</span></div>
-              <div className={styles.coverDiagram} role="img" aria-label="接收、授权、执行、审查、回传五个交接环节">
-                <div className={styles.diagramCaption}><span>从一次请求开始</span><MoveUpRight size={20} /></div>
-                <div className={styles.flow}>{["接收", "授权", "执行", "审查", "回传"].map((label, index) => <div key={label}><span>{String(index + 1).padStart(2, "0")}</span><strong>{label}</strong></div>)}</div>
-                <div className={styles.diagramNote}><span>工作就绪</span><i aria-hidden="true">≠</i><span>交付完成</span></div>
+              <div className={styles.coverDiagram} role="img" aria-label={editorial.feature.diagram.label}>
+                <div className={styles.diagramCaption}><span>{editorial.feature.diagram.caption}</span><MoveUpRight size={20} /></div>
+                <div className={styles.flow}>{editorial.feature.diagram.steps.map((label, index) => <div key={label}><span>{String(index + 1).padStart(2, "0")}</span><strong>{label}</strong></div>)}</div>
+                <div className={styles.diagramNote}><span>{editorial.feature.diagram.note}</span></div>
               </div>
-              <div className={styles.coverCopy}><h2><Link href={editorial.feature.href}>{editorial.feature.title}<ArrowUpRight size={24} /></Link></h2><p>{editorial.feature.description}</p><div><span>源码研究 · 核心模拟</span><Link href={editorial.feature.href}>展开这条任务链 <ArrowRight size={16} /></Link></div></div>
+              <div className={styles.coverCopy}><h2><Link href={editorial.feature.href}>{editorial.feature.title}<ArrowUpRight size={24} /></Link></h2><p>{editorial.feature.description}</p><div><span>{editorial.feature.scope}</span><Link href={editorial.feature.href}>{editorial.feature.action} <ArrowRight size={16} /></Link></div></div>
             </article>
           </div>
           <div className={"shell " + styles.heroFoot}><span>产品研究 / 工作方法 / 可复现实验</span><a href="#reading-desk">从这里开始阅读 <ArrowDown size={14} /></a></div>

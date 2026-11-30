@@ -33,4 +33,8 @@ for (const pack of data.toolkits) {
   }
 }
 assert.ok(documents.has(data.feature.href));
+assert.ok(data.feature.scope && data.feature.action, "Incomplete feature scope or action");
+assert.ok(data.feature.diagram?.label && data.feature.diagram.caption && data.feature.diagram.note, "Incomplete feature diagram");
+assert.ok(Array.isArray(data.feature.diagram.steps) && data.feature.diagram.steps.length === 5 && data.feature.diagram.steps.every((step) => typeof step === "string" && step.trim()), "Feature diagram needs five named steps");
+assert.equal(new Set(data.feature.diagram.steps).size, 5, "Duplicate feature step");
 console.log(`Editorial index valid: ${data.articles.length} readings, ${data.paths.length} paths, ${data.toolkits.length} toolkits.`);

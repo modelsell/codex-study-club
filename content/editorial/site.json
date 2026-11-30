@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-26",
+  "checkedAt": "2026-11-30",
   "identity": {
     "name": "Agent 实践室",
     "parent": "CODEX STUDY CLUB",
@@ -15,12 +15,36 @@
     "promise": "把机制讲清，把例子做完整，把取舍留给读者。"
   },
   "feature": {
-    "href": "/community/updates/deepseek-superagent-prototype",
-    "eyebrow": "本期深读 / 团队 Agent",
-    "title": "一条请求，怎样走到交付？",
-    "description": "消息接到了，不等于任务做完了。沿一个文档修订请求，看清授权、工单、PR 与回传之间的五次交接。"
+    "href": "/cases/pptx-source-evidence-lab",
+    "eyebrow": "本期深读 / 资料整理",
+    "title": "图表里的数字，怎样带着出处交付？",
+    "description": "从 PPTX 到原始 Markdown，再到逐点 CSV 与引用记录。用重复标签、组合图与隐藏页，讲清哪些数能回查，哪些仍需人工核对。",
+    "scope": "工具实践 · 来源重建",
+    "action": "查看出处与重建步骤",
+    "diagram": {
+      "label": "从PPTX源文件，经原始Markdown与来源点位，走到待核对项及引用记录",
+      "caption": "从一份 PPTX 开始",
+      "steps": [
+        "源文件",
+        "原文",
+        "点位",
+        "待核",
+        "引用"
+      ],
+      "note": "按位置回查，带着明确范围引用。"
+    }
   },
   "articles": [
+    {
+      "href": "/cases/pptx-source-evidence-lab",
+      "title": "图表里的数字，怎样带着出处交付？",
+      "tool": "MarkItDown / 资料整理",
+      "kind": "工具实践",
+      "description": "保留源文件、原始 Markdown 和数值位置，比较类别错配、重复标签及四类未知。",
+      "outcome": "有限来源提取器 · 三组可复建材料 · CSV 与引用记录",
+      "scope": "固定0.1.9本地CLI与合成PPTX；来源层实际执行，PowerPoint视觉及Agent报告未测。",
+      "research": true
+    },
     {
       "href": "/community/updates/deepseek-superagent-prototype",
       "title": "一条请求，怎样走到交付？",
@@ -200,6 +224,7 @@
         "/community/updates/deepseek-superagent-prototype",
         "/cases/reusable-review-skill",
         "/cases/codex-broken-link-workflow",
+        "/cases/pptx-source-evidence-lab",
         "/cases/browser-use-download-delivery-lab",
         "/cases/email-agent-coverage-audit",
         "/cases/pydantic-ai-approval-replay-lab",
@@ -208,6 +233,21 @@
     }
   ],
   "toolkits": [
+    {
+      "id": "pptx-source-evidence",
+      "title": "PPTX 数值出处与页属性",
+      "category": "只读工具",
+      "description": "保存重复标签的独立位置身份、隐藏页上下文与未知项；附三例源文件、原始 Markdown、CSV/JSON 和标准库重建校验器。",
+      "environment": "macOS arm64 / Python 3.12.14 实验 · 来源重建仅标准库 · 合成 PPTX",
+      "source": "/cases/pptx-source-evidence-lab",
+      "files": [
+        {
+          "href": "/templates/pptx-source-evidence-lab.zip",
+          "label": "来源提取工具与三组材料",
+          "format": "ZIP"
+        }
+      ]
+    },
     {
       "id": "n8n-review-snapshot-delivery",
       "title": "资料校对与批准版本交付",
