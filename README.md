@@ -13,7 +13,9 @@
 
 发布前交叉核对官方资料和真实需求，区分源码研究、SDK/CLI 实验、工具验证与客户端实测；规范见[内容引入门槛](docs/operations/CONTENT-GATE.md)及[深度标准](docs/operations/EDITORIAL-STANDARD.md)。基于本地 Markdown 的资料助手帮助读者找到对应正文。
 
-## 本期新内容（2026-11-26 更新）
+## 本期新内容（2026-11-30 更新）
+
+- [PPTX 资料摘录：保留图表数值出处与隐藏页标记](https://codex.modelsp.com/cases/pptx-source-evidence-lab)：固定 MarkItDown 0.1.9，结合两份合成 PPTX 的实际 CLI 输出与三组来源材料，解释类别错配、重复标签和隐藏页；附有限标准库提取工具、CSV/JSON 与引用记录。来源层重建已验证，PowerPoint 视觉与 Agent 报告未测试。
 
 - [n8n 资料校对：旧标签页的批准，交付的是哪一版？](https://codex.modelsp.com/cases/n8n-review-snapshot-delivery-lab)：固定2.49.6的十组实际HTTP工作流与一条原生Chrome双标签任务，比较版本、批准快照、期限和目标回读；附完整ZIP。自建守卫与本地假CRM，资料和审核决定合成，模型/原生Form/Wait未测。
 
