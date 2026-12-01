@@ -17,11 +17,13 @@ checkedAt: "2026-11-01"
 
 [GitHub #96466](https://github.com/anthropics/claude-code/issues/96466) 的原请求与 10 月后续回复讨论了父目录文件、个人规则与共享规则的关系；[Reddit 的独立提问](https://www.reddit.com/r/ClaudeCode/comments/1x9vkkh/agentsmd_in_claudemd_does_it_work_100/)仍在询问导入是否可靠。本站于 2026-11-01 阅读两处原讨论，后者页面仅提供相对时间，精确发布日期未核实。
 
-这些是一手需求线索，支持为这类读者提供检查方法；不能推算本站阅读人数，也不证明所有 Claude Code 会话都有故障。产品行为以下面的当日官方资料为准。
+这些是一手需求线索，支持为这类读者提供检查方法；不能推算本站阅读人数，也不证明所有 Claude Code 会话都有故障。首次整理为 2026-11-01，下面标明的 12-01 补核只更新官方文档中的加载条件与查看方法。
 
 ## 先弄清当前规则
 
-据 [Claude Code 的项目记忆文档](https://code.claude.com/docs/en/memory#agentsmd)，原生读取 `AGENTS.md` 要求 v2.1.277 或更高版本。默认回退取决于当前目录及上层是否有项目 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md`；个人全局 `~/.claude/CLAUDE.md` 不属于这个阻断条件。已有导入、设置与内置插件状态还会影响结果。
+据 [Claude Code 的项目记忆文档](https://code.claude.com/docs/en/memory#agents-md)，原生读取 `AGENTS.md` 要求 v2.1.277 或更高版本。默认回退取决于当前目录及上层是否有项目 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md`；个人全局 `~/.claude/CLAUDE.md` 不属于这个阻断条件。已有导入、设置与内置插件状态还会影响结果。
+
+**2026-12-01 文档补核**：官方还记录，v2.1.281 之前的部分会话（例如 Amazon Bedrock 或关闭遥测时）不能原生加载 `AGENTS.md`。因此达到 v2.1.277 只是版本前提，还要核对当前会话的 **Project instructions** 是否可用；不可用时可考虑下文的显式导入，不能仅凭版本号判断加载成功。
 
 | 你的现场 | 下一步核对 |
 | --- | --- |
@@ -59,7 +61,9 @@ python3 agent-instructions-audit.py ./your-project
 
 先在普通终端记录 `claude --version` 的实际结果，再从目标目录进入 Claude Code。命令用途见[官方 CLI reference](https://code.claude.com/docs/en/cli-reference)。
 
-在交互会话中查看启动提示、`/config` 的 Project instructions 和 `/context`。记录实际模式、可见文件与结果，不能仅凭模型说“我读过”就确认自动加载；显式要求它读一次规则，会改变现场，不能再用该轮证明自动发现。
+在交互会话中查看启动提示与 `/config` 的 Project instructions。按 **2026-12-01 核对的官方文档**，用 `/context all` 展开 **Memory files**，核对会话启动时应加载的 `CLAUDE.md`、`CLAUDE.local.md`；全屏模式下单独输入 `/context` 会折叠这份列表。要查看直接读入的 `AGENTS.md`，用 `/memory` 查找其路径。
+
+还要区分界面是否展示与文件是否加载：**v2.1.280 之前，`/memory` 和 `/context` 都不列出原生读入的 `AGENTS.md`**，所以旧版面板里没看到它，不能单独判定未加载。无法取得相应上下文证据时保留“加载待验证”。记录实际版本、模式、可见文件与结果；模型说“我读过”只能辅助核对。显式要求它读一次规则会改变现场，不能再用该轮证明自动发现。
 
 如果团队选择用导入共享规则，官方文档支持在 `CLAUDE.md` 中写独立一行 `@AGENTS.md`。以下代码块是**展示应写入文件的内容**；保存到 `CLAUDE.md` 时只保留这一行，不带三反引号：
 
@@ -94,3 +98,5 @@ python3 agent-instructions-audit.py ./your-project
 ## 来源与核对日期
 
 以上官方资料与两处需求讨论均于 **2026-11-01** 阅读。GitHub 原请求发表于 2026-09-23，有 10-22、10-26 后续回复；回复中的第三方产品推广不作为本指南推荐依据。来源日期不等于功能发布日期，文档核对与工具测试不等于客户端实测。
+
+**2026-12-01 局部补核**：重新查阅上述[官方记忆文档](https://code.claude.com/docs/en/memory)，补清 `/context all`、`/memory` 及 v2.1.280 / v2.1.281 的不同边界。五组工具测试仍是 11-01 的结果，本次没有重跑工具或安装、运行 Claude Code；原首发和反馈窗口不因文档校订重算。

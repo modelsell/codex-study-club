@@ -13,7 +13,7 @@
 
 发布前交叉核对官方资料和真实需求，区分源码研究、SDK/CLI 实验、工具验证与客户端实测；规范见[内容引入门槛](docs/operations/CONTENT-GATE.md)及[深度标准](docs/operations/EDITORIAL-STANDARD.md)。基于本地 Markdown 的资料助手帮助读者找到对应正文。
 
-## 本期新内容（2026-11-30 更新）
+## 本期选读（2026-12-01 整理）
 
 - [PPTX 资料摘录：保留图表数值出处与隐藏页标记](https://codex.modelsp.com/cases/pptx-source-evidence-lab)：固定 MarkItDown 0.1.9，结合两份合成 PPTX 的实际 CLI 输出与三组来源材料，解释类别错配、重复标签和隐藏页；附有限标准库提取工具、CSV/JSON 与引用记录。来源层重建已验证，PowerPoint 视觉与 Agent 报告未测试。
 
@@ -31,7 +31,6 @@
 - [Gemini CLI 取消验收：退出了，子命令停了吗](https://codex.modelsp.com/cases/gemini-cli-cancellation-lab)：以官方 0.67.0 CLI、真实 shell 与合成 API 做五组对照，分别检查退出码、进程、文件和会话；附复现脚本与实际续接历史探针，不把退出或固定回复当真实模型任务成功。
 - [OpenCode v2 模型配置验收：请求真的到了目标服务吗](https://codex.modelsp.com/cases/opencode-provider-request-lab)：五组实际 CLI 与本地模拟端点对照，追踪 provider 拒绝、默认回退和显式选择；附 macOS arm64 复现脚本，验证配置和传输，不评价真实模型或 Desktop。
 - [Deep Agents 存储实验：重启后怎么找回资料](https://codex.modelsp.com/cases/deepagents-storage-recovery)：用两份合成资料和来源清单，对照内存、SQLite、文件后端及 Store 的恢复/可见范围，附固定依赖和离线脚本；仅验证 SDK 存储层，未运行真实模型调研或子 Agent 权限流程。
-- [11 月 1 日更新观察：Codex 网络诊断与 Claude Code 版本边界](https://codex.modelsp.com/community/updates/agent-updates-2026-11-01)：核对 0.166.0 / 2.1.316 官方发布说明与近期需求原帖，区分新增诊断、升级和真实恢复；客户端升级与功能效果未实测。
 - [Codex 换到 Claude Code：先用只读工具检查项目规则](https://codex.modelsp.com/cases/claude-code-project-rules-audit)：提供经过五组回归的 Python 检查器，盘点共享规则与父目录标记，再独立核对客户端上下文；不把文件存在当作加载成功。
 
 ## 最近实践
