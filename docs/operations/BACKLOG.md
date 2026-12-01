@@ -6,6 +6,8 @@
 
 12-01 09:10：完成T12/T13/DeepSeek原定30日内容回看。T13在当前官方CLI reference已出现`--network-only`后，按原11-01历史核对与12-01现状补日期说明；Codex CLI 0.172.0与两条仍open原帖不证明具体问题已修/仍存，未运行该版。T12当前memory文档保留加载条件、#96466仍open；T14当前固定源码tree未变、Release/Issue为0，没有独立复现或读者成果。首页、三正文与Sitemap均HTTP 200；同 SHA此前站点归档db40638的Quality/Workers成功。GA4不可得，Star/Fork 10/1、#4与PR#1 open。仅修订旧资料和运营记录，不增加文章或重跑旧实验；见[12-01复盘](reviews/2026-12-01.md)。
 
+12-01 推送后补记：`542be3803496a5797db54bdaf50f0159083bb9f9` 正常推送到 `main`；GitHub 同 SHA 的 Content/lint/build 与 Workers Builds 均成功，更新后的 T13 正文、首页和 Sitemap 返回 HTTP 200。正文可见性已核验；Workers 活动 revision 未读取，完整活动部署信息不可得。工作区已提交且干净；不把 Git push 与活动部署审计混为一项。
+
 11-30 晚间：5950/b93两SHA最新Quality/Workers与各17步独立再核成功，当前b93正式46目标/80URL/24下载/raw39一次通过；T24官方/两帖/包体保持，三PR仅repo统计变化，audit0。仅补README已有T24入口和运营记录，不重跑/重发；另完整保留fc4392b的20:03客户端超时，20:13–20:14对该后继双检查/17步及正式46/80/24/raw39独立通过，成功/失败分列；GA4在精确单流筛选前窗口失效，无新有效报告或独立读者产物。T15已结案、12-23保持；明日T12/T13/DeepSeek原30日、12-07 OpenHands与T24均保留，见[晚间复盘](reviews/2026-11-30.md#195959-轮晚间独立核验与运营入口补漏)。
 
 11-30 20:03 晚间：b93cf88/5950f0d 同 SHA Quality 与 Workers 均成功，正式首页可由网页读取器打开并通到 T24 新页；命令行首页/Sitemap TLS 超时，新页 200、ZIP 仅一次 200/264310 字节，随后哈希读取超时。晚间未取得 ZIP 字节回执，晨间正式保存核验单独保留；根因未知，不改配置。GA4 无新日报，Star/Fork 10/1。
