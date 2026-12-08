@@ -4,7 +4,7 @@
 
 ## 本周优先项（2026-12-07 至 2026-12-13，12-06 周评确定）
 
-12-08晚间：晨f16bc60完整SHA的Quality/Workers均completed/success，direct main与本地同SHA；正式首页、/paths、/cases、/toolkit、Sitemap及T24规范路由均200、正文可读。一次手工错误猜测路径404后以编辑索引更正，不是线上页故障。Star/Fork10/1，#4与PR#1各open，GA4及独立读者成果不可得。只续写3份OPS，无代码/正文变化；归档提交自身检查待后续核，原12-12/13/12-30和周顺位保持，见[晚间复盘](reviews/2026-12-08.md#2003-轮当日独立交付核验)。
+12-08晚间：晨f16bc60完整SHA的Quality/Workers均completed/success，direct main与本地同SHA；正式首页、/paths、/cases、/toolkit、Sitemap及T24规范路由均200、正文可读。一次手工错误猜测路径404后以编辑索引更正，不是线上页故障。Star/Fork10/1，#4与PR#1各open，GA4及独立读者成果不可得。只续写3份OPS，无代码/正文变化；归档f4d1fd3正常推送、同SHA Quality成功而Workers末次仍in_progress，部署未确认。原12-12/13/12-30和周顺位保持，见[晚间复盘](reviews/2026-12-08.md#2003-轮当日独立交付核验)。
 
 12-08晨间：T21新跨页采集链仍缺第二位足够同题作者，继续暂缓实验/新稿；四新需求查询另加两官方定位，标签/泛监控、Twenty空列表删除与hosted Gmail搜索分别列邻题，不补T21票。hosted同Issue两位近期独立自报可作单独资料研究，但当前Google公开过滤/省略下界不等Claudehost已测，客户端/独立thread inventory条件缺，新成熟指南仍暂缓。16direct GET为15x200+1x308，canonical的200已包含在15次200及16总GET中；论坛15帖/33GH讨论与未读类别边界保留。2a63昨晚自身闭环/844持久证据与今晨fresh双检查/API17及09:05:06正式47/80/24/raw42(day12-07)分列，audit0、12依赖同昨晚、10入站无新可核任务；未取新GA4。今天无原窗到期，下一12-12 T21/12-13 T22与本周顺位保持；新四OPS归档自身门槛后续另核，见[今日复盘](reviews/2026-12-08.md)。
 
