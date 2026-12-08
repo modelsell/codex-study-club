@@ -460,6 +460,8 @@
 
 ## T21：邮件 Agent 的处理覆盖率与只读对账
 
+- **12-08 晚间保持**：有界8主入口复读，329908现11/11、334140现5/5帖；[新增第5帖](https://community.n8n.io/t/334140/5)是原作者12-08 08:53:40UTC追问监控维护/ID对账及平台价值，无自己的新采集损失、版本或产物，不补T21第二票。三Google页规范化正文与晨间同、原HTML不同；三GH核心metadata保持，五个类别晨33条未fresh，不称全部最新讨论或绝无新review。晨不准入/邻题分流、固定11-12核对日/12-12及其余原日期保持，无正文/下载必改，不重复查询/旧夹具或接邮箱，见[本轮范围](reviews/2026-12-08.md#并发轮补核原触发195808)。
+
 - **12-08 采集链仍暂缓，邻题分流**：四条新需求查询与必要原文未补到第二位足够同题的跨页/窗口恢复覆盖损失作者。独立bally的[329908](https://community.n8n.io/t/329908)（11-21，版本未给）是标签/线程匹配；[334140](https://community.n8n.io/t/334140)（12-07，Muhammad_Rizal_Ansor）是可靠性探索，具体64/15仍引原Huzaifa作者，不重复计。原11-12离线32项/checkedAt与12-12保持，未运行采集客户端或旧夹具，见[本轮准入](reviews/2026-12-08.md)。
 - **12-08 相邻资料线索，不补T21票**：Twenty [#31299](https://github.com/twentyhq/twenty/issues/31299)（joachimBrindeau，11-24）面向CRM同步维护者，拟成果是空列表语义/保守diff记录；生产删除推断、作者v2.57.1局部函数复现与v2.62.0静态阅读分开，实际生产版本未知。关联已合并PR是同一事故修补、不是第二位独立需求，继续留池。Claude Gmail [#988](https://github.com/anthropics/claude-ai-mcp/issues/988)的[freddyemme 11-16报告](https://github.com/anthropics/claude-ai-mcp/issues/988#issuecomment-6915753126)与[frmoretto 12-02报告](https://github.com/anthropics/claude-ai-mcp/issues/988#issuecomment-7335400762)各述自己账户，可单列hosted搜索阴性证据研究；拟成果为thread-ID/页面/时间/省略声明的只读覆盖记录。前者消息/线程计数未独立校准、后者132仅五label第一页，不当全邮箱inventory或本站收益；真实host/schema/client及独立脱敏来源清单缺失，新实验/成熟指南暂缓。
 - **12-08 当日公共契约边界**：[Google search_threads](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads)已说明预搜索安全过滤可能不计omittedContent、计数是下界、空threads带nextPageToken仍须续页；这不是Claudehost当前tools/list或实测，不沿用旧评论“官方未披露”为今日事实、不建议绕过过滤。官方文档不补需求票，也不将source-only对照当真实客户端成功；详细读取范围/类别缺口见[当日复盘](reviews/2026-12-08.md)。
