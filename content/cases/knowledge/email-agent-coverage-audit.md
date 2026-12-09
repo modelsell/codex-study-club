@@ -3,7 +3,7 @@ title: "邮件 Agent 漏了哪些任务？做一份可追溯的只读对账"
 description: "从五条合成邮件展开未读筛选、短窗口和完成标记的盲区，提供离线审计工具、示例与失败验收。报告和扫描游标在同一 SQLite 事务保存；不接邮箱、不自动补建草稿或重发。"
 level: "进阶"
 surface: "离线审计工具 · Python / SQLite"
-checkedAt: "2026-11-12"
+checkedAt: "2026-12-09"
 ---
 
 # 邮件 Agent 漏了哪些任务？做一份可追溯的只读对账
@@ -123,6 +123,8 @@ python3 mail-coverage-audit.py pending \
 
 如果以后实现 Gmail 适配，要另外处理几件事：官方 `messages.list` 返回的消息只有 id、threadId，额外详情需读取 `messages.get`；不能把结果数量估计当分页结束。API id 与邮件头 Message-ID 也不是一个字段。`internalDate` 是毫秒时间，普通接收和迁移邮件有边界差异；用字符串日期构造查询还会遇到时区解释。相关依据见文末官方资料，这里没有隐含一个可用的 Gmail 连接器。
 
+还要区分“分页读完”和“来源没有隐藏结果”。Google 自己托管的 Gmail MCP `search_threads` 文档说明：有 `nextPageToken` 就应续页，`resultCountEstimate` 是下界；`omittedContent` 能报告一部分安全或 DLP 过滤，但某些内容在搜索前已被移除、不会计入该字段，因此没有 `omittedContent` 不等于没有过滤，而且扩大查询或重试也不能取回被排除的线程。若适配器拿不到足以证明来源覆盖的清单，应把覆盖标为未知，不能仅凭页链结束宣称“全邮箱完整”。这份公开契约只适用于 `gmailmcp.googleapis.com`，不代表其他 Gmail 连接器的实际行为。
+
 ## 报告与游标，必须一起保存
 
 即使集合判断正确，保存顺序也可能丢掉证据：
@@ -163,10 +165,12 @@ unknown 结果可以保存成报告，但游标保持原值；格式非法则直
 
 ## 来源、版本与实际验证
 
-资料核对日期 **2026-11-12**。新稿来自两位独立作者的具体任务线索，而非产品热度：
+资料核对日期 **2026-12-09**。新稿来自两位独立作者的具体任务线索，而非产品热度：
 
 - [Huzaifa_Aamish 的邮箱运行报告](https://community.n8n.io/t/i-let-an-n8n-ai-assistant-run-my-business-inbox-for-10-days-15-of-64-emails-were-never-touched/327116)，原帖 **11-06**、后续到 **11-09**：报告未读触发与补扫问题。效果数字与归因属于作者报告，本例没有复现其真实邮箱。
 - [ck_lu 的分类/草稿流水线](https://community.n8n.io/t/inbound-email-triage-in-n8n-classify-draft-human-approval-reply-in-the-same-thread/314655)，原帖 **09-19**，**11-09/10** 补充：提出按消息记录对账，同时承认公开模板审批回调尚未接完，不能以文章标题认定整条发送链已实现。作者仓库与同帖只计一份来源。社区显示时区未核实。
+- [Google 托管 Gmail MCP `search_threads` 参考](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads)，**12-09 核对**：分页字段、估计总数下界、显式省略摘要以及搜索前移除的安全过滤限制。它是 Google 托管服务的文档，不外推到 Claude 内建连接器。
+- [Claude Gmail connector #988](https://github.com/anthropics/claude-ai-mcp/issues/988)，作者原帖 **09-05**，最后核对跟帖 **12-02**：多位用户报告 `search_threads` 未返回个别邮件；一位用户自报在五个邮件列表的首屏共核对 132 条，搜索返回 106 条，另 26 条线程搜索缺失且 `get_thread` 返回权限错误。该样本是作者报告，既非本站复现也非总体比例；跟帖讨论的过滤/权限原因未获维护者确认，不能用来诊断其他缺失邮件。
 
 另读第一帖 sameday 的 **11-09** 假消息对照，归档、延迟和缺标记只作为合成线索。我们读取作者导出固定提交 [`0b5c7525cdff40dcb2d885f0bb36a440041f8a2e`](https://github.com/buildthenbreak-hq/n8n-templates/tree/0b5c7525cdff40dcb2d885f0bb36a440041f8a2e)的助手/补扫 JSON：未读条件、四个空 labelIds 与上面的补扫查询确实存在；没有导入工作流或运行作者代码。
 
