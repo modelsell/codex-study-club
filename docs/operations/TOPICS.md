@@ -451,6 +451,8 @@
 
 ## T22：工作流重启恢复后的参数与状态
 
+- **12-10 晚间续核**：9必要来源各一次200、5raw同/4变，无新搜索。#9853标题/标签/可合并性/测试merge字段变化，head/正文仍同、open/unmerged，reviews/inline未读；不当已修。其余变化限所核HTML正文文本/pre等价或nested repo统计，非完整HTML/GUI等价；六份源码仅重哈希/读回晨件，AST未重跑。无旧稿必改、新独立同题或实验/稿准入，固定1.26/11-13核对日与12-13原期保持，见[晚间复盘](reviews/2026-12-10.md#并发轮补核原触发195856)。
+
 - **12-10 原三十日前准备**：17个direct URL各一次200、2搜索批次4查询，来源今日可读不解释11-20的404。当前[Core1.27.0](https://github.com/microsoft/agent-framework/releases/tag/python-1.27.0)原发12-08 15:16:29UTC、未执行；[#10476](https://github.com/microsoft/agent-framework/pull/10476)仅嵌套子kwargs转发，原[#9853](https://github.com/microsoft/agent-framework/pull/9853)仍open/unmerged。固定/当前顶层两文件同字节、五函数AST同不等新版运行证明。#9850四评论读全，#9853 reviews/inline未读，#9667仅HTML可得3comments+1reply、不作GraphQL全量证明；12-04泛赞同不补新票。未补足两独立同题且至少一份近30日材料，无正文必改或新实验/新稿准入；保留Core1.26.0/合成聊天审阅+真实函数文件及11-13核对日，12-13原期未结，见[机制与类别边界](reviews/2026-12-10.md#t22原三十日前的来源与机制准备)。
 
 - **11-20 晚间来源补核**：原网页和五个 GitHub REST 端点仍 404，未知原因，不能取得当前作者/PR 进展；PyPI 元数据与晨间保留 wheel 的再次指纹核对一致，没有重新下载或执行 SDK。不重复七日判断，保留 12-13 和原核对日；等待来源恢复或可确认的替代原始位置，见[晚间复核](reviews/2026-11-20.md#195600-轮晚间独立核验)。
