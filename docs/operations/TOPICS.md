@@ -19,6 +19,8 @@
 
 ## 当前选题状态
 
+12-12 晚间补齐 T22 提案评审，尚未执行新版，也未取得独立读者产物，保留固定 SDK 实验。T21 结论不变，T22 明日到期，见[晚间复盘](reviews/2026-12-12.md#晚间独立核验)。
+
 12-12：T21原三十日判断完成，以独立任务收益证据不足结案，保留固定离线工具实践及限定推荐。10源/六项编辑无必改；原30日GA4仅作未清洗的描述性数据，不证明读者完成；11-12首发/12-09校订分开，不延窗或刷新正文日期，见[今日复盘](reviews/2026-12-12.md)。
 
 12-11：T21明日12-12原三十日仅准备，来源/合同未见旧稿必改，无新实验或成稿准入；原11-12首发、12-09校订及12-12判断分开，不提前结案，见[今日复盘](reviews/2026-12-11.md)。
@@ -456,6 +458,9 @@
 - **11-11 晚间版本**：当次 Latest [2.47.4](https://github.com/n8n-io/n8n/releases/tag/n8n%402.47.4)原发 **11-11 08:40:16 UTC**；重读说明及已合并 [PR #43225](https://github.com/n8n-io/n8n/pull/43225)，处理 Assistant 取消 HITL 卡后 pending 存储调用阻塞观察记忆，不是本站固定工作流内建 Chat 的执行验收。不重复晨间需求检索或运行旧转换函数，也不将新 Release/PR 算第二份独立需求；继续候选。
 
 ## T22：工作流重启恢复后的参数与状态
+
+- **12-12 晚间补读评审**。20:07 核对 [#9850](https://github.com/microsoft/agent-framework/issues/9850)（10-29，Windows / Core 1.23.0）及 4 条回复，内容同 12-10 晚。[#9853](https://github.com/microsoft/agent-framework/pull/9853)（10-29）仍开放、未合并，提案提交 `9af62f44b339917d7c7a40ded8531df2f5101245` 未变。7 个 REST 地址均可读，5 个列表均无下一页。已核对两份文件的差异和 5 份评审，评审与 5 条行内意见一一对应，无普通评论。网页有旧快照和局部加载问题，状态与数量取 REST。
+- 10-29 的[自动评审](https://github.com/microsoft/agent-framework/pull/9853#discussion_r4418637601)与 12-03、04 同一审阅者提出的[嵌套转发](https://github.com/microsoft/agent-framework/pull/9853#discussion_r4786189170)、[重复校验](https://github.com/microsoft/agent-framework/pull/9853#discussion_r4786205618)、[无效参数改变现场](https://github.com/microsoft/agent-framework/pull/9853#discussion_r4799056842)和[失败事件](https://github.com/microsoft/agent-framework/pull/9853#discussion_r4799062096)只作回归线索。[微软恢复文档](https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints)说明重建需兼容的图与执行器身份，首发日未知。提案拟先恢复再应用参数，测试检查执行器收到的参数，未核最终报表。未发现新的独立同题需求，固定版本原文无需修改，评审不代表修复已发布，明日按原期判断，见[晚间复盘](reviews/2026-12-12.md#工作流恢复的提案能证明什么)。
 
 - **12-10 晚间续核**：9必要来源各一次200、5raw同/4变，无新搜索。#9853标题/标签/可合并性/测试merge字段变化，head/正文仍同、open/unmerged，reviews/inline未读；不当已修。其余变化限所核HTML正文文本/pre等价或nested repo统计，非完整HTML/GUI等价；六份源码仅重哈希/读回晨件，AST未重跑。无旧稿必改、新独立同题或实验/稿准入，固定1.26/11-13核对日与12-13原期保持，见[晚间复盘](reviews/2026-12-10.md#并发轮补核原触发195856)。
 
