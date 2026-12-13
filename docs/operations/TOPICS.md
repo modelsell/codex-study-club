@@ -1,6 +1,6 @@
 # 持续选题池
 
-维护负责人：项目运营。建立日期：2026-10-05；最近整理日期：2026-12-12（Asia/Shanghai，T21原三十日以独立效果证据不足结案；固定成果/限定推荐保留，不延窗；下一原期T22及周评顺位保持）。
+维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-13（Asia/Shanghai）。
 
 11-30 09:04 轮：T15 11-23 原七日回看完成。Browser Use 官方 1.0.9 最新 Release 内容（proxy rotation / Claude prompt caching）不涉及本文 1.0.8 下载对照；#6479/#6447 与 #6481/#6448/#6505 均未关闭/合并，无须更改固定稿。无新增独立读者任务产物，保留原文、首发日与 12-23 三十日窗口；详见[当日复盘](reviews/2026-11-30.md)。
 
@@ -18,6 +18,8 @@
 - 每次调整同步本文件、BACKLOG 和当日复盘。证据台账留在这里，BACKLOG 只保留当前排序，避免多个完整选题清单互相漂移。
 
 ## 当前选题状态
+
+12-13 晨间完成 [T22 原三十日判断](reviews/2026-12-13.md#t22-原三十日判断)。独立读者任务收益证据不足，保留 Core 1.26.0 的 SDK 实验与两份下载。新版对检查点 ID 的限制不影响原稿示例，顶层恢复参数的修复仍缺证据。下一原期为 12-17 T23。
 
 12-12 晚间补齐 T22 提案评审，尚未执行新版，也未取得独立读者产物，保留固定 SDK 实验。T21 结论不变，T22 明日到期，见[晚间复盘](reviews/2026-12-12.md#晚间独立核验)。
 
@@ -458,6 +460,10 @@
 - **11-11 晚间版本**：当次 Latest [2.47.4](https://github.com/n8n-io/n8n/releases/tag/n8n%402.47.4)原发 **11-11 08:40:16 UTC**；重读说明及已合并 [PR #43225](https://github.com/n8n-io/n8n/pull/43225)，处理 Assistant 取消 HITL 卡后 pending 存储调用阻塞观察记忆，不是本站固定工作流内建 Chat 的执行验收。不重复晨间需求检索或运行旧转换函数，也不将新 Release/PR 算第二份独立需求；继续候选。
 
 ## T22：工作流重启恢复后的参数与状态
+
+- **12-13 原三十日回看。** 周报在审阅后重启，开发者要求换用新模板，怎么确认工具最终写对了文件？[原实验](https://codex.modelsp.com/cases/agentframework-checkpoint-arguments-lab)与两份下载仍能让读者逐项比对工具收据和报表。保留固定 SDK 实验推荐，独立读者实际交付证据不足，按 11-13 首发结案，不延窗。见[当日复盘](reviews/2026-12-13.md)。
+- **版本与文档。** 今日核对 [Python 1.26.0](https://github.com/microsoft/agent-framework/releases/tag/python-1.26.0) 原发 11-13 08:28:16 UTC，[Core wheel](https://pypi.org/project/agent-framework-core/1.26.0/) 上传于 11-12 18:25:48 UTC，元数据指纹与文中相同。[检查点文档](https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints) 12-11 更新，文件存储要求 `checkpoint_id` 为相对值，目录 `storage_path` 可用绝对或相对路径。脚本把目录交给存储器，保存并读回 SDK 生成的 ID。[函数工具文档](https://learn.microsoft.com/en-us/agent-framework/agents/tools/function-tools) 10-28 更新，只能据此确认 `ctx.kwargs` 的运行时注入。两页首发日未知。[Python 1.27.0](https://github.com/microsoft/agent-framework/releases/tag/python-1.27.0) 原发 12-08，[#10479](https://github.com/microsoft/agent-framework/pull/10479) 管 ID 校验，[#10476](https://github.com/microsoft/agent-framework/pull/10476) 管嵌套工作流的参数转发，两项均于 11-30 提出、12-02 合并，均不能证明顶层恢复时新值生效。未运行新版。
+- **需求与复验条件。** 10-29 的 [#9850](https://github.com/microsoft/agent-framework/issues/9850) 仍开放，Windows / Core 1.23.0 作者报告及 4 条回复未变。同日 [#9853](https://github.com/microsoft/agent-framework/pull/9853) 未合并，提交和正文同昨晚，评审沿用昨晚记录。10-24 的 [#9667](https://github.com/microsoft/agent-framework/discussions/9667) 关注批准如何绑定最终动作，网页可见 3 条评论和 1 条回复，未核全量。12-04 的赞同没有交付物。现有材料不足以支持两份独立同题需求且至少一份在近 30 天内。新版另稿暂缓，后续须固定版本，在同实例与重建两条路径上对照要求、收参和文件内容，保留错误写入被拦截和正确写入被放行两组结果。
 
 - **12-12 晚间补读评审**。20:07 核对 [#9850](https://github.com/microsoft/agent-framework/issues/9850)（10-29，Windows / Core 1.23.0）及 4 条回复，内容同 12-10 晚。[#9853](https://github.com/microsoft/agent-framework/pull/9853)（10-29）仍开放、未合并，提案提交 `9af62f44b339917d7c7a40ded8531df2f5101245` 未变。7 个 REST 地址均可读，5 个列表均无下一页。已核对两份文件的差异和 5 份评审，评审与 5 条行内意见一一对应，无普通评论。网页有旧快照和局部加载问题，状态与数量取 REST。
 - 10-29 的[自动评审](https://github.com/microsoft/agent-framework/pull/9853#discussion_r4418637601)与 12-03、04 同一审阅者提出的[嵌套转发](https://github.com/microsoft/agent-framework/pull/9853#discussion_r4786189170)、[重复校验](https://github.com/microsoft/agent-framework/pull/9853#discussion_r4786205618)、[无效参数改变现场](https://github.com/microsoft/agent-framework/pull/9853#discussion_r4799056842)和[失败事件](https://github.com/microsoft/agent-framework/pull/9853#discussion_r4799062096)只作回归线索。[微软恢复文档](https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints)说明重建需兼容的图与执行器身份，首发日未知。提案拟先恢复再应用参数，测试检查执行器收到的参数，未核最终报表。未发现新的独立同题需求，固定版本原文无需修改，评审不代表修复已发布，明日按原期判断，见[晚间复盘](reviews/2026-12-12.md#工作流恢复的提案能证明什么)。
