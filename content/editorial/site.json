@@ -80,9 +80,9 @@
       "title": "同意一次，为什么登记两次？",
       "tool": "Pydantic AI",
       "kind": "SDK 实验",
-      "description": "沿待审历史、批准、业务提交与回执，比较崩溃重放和同库事务的执行边界。",
+      "description": "重启后查到两行同名报表，怎样用业务键和执行回执识别重复登记？",
       "outcome": "八组跨进程对照 · 报表/回执回读 · 业务键选择",
-      "scope": "固定 SDK、合成模型与审批、真实 SQLite；外部服务及生产审批未测。",
+      "scope": "SDK 2.81.0、合成模型与审批、本地 SQLite。外部服务及生产审批未测。",
       "research": true
     },
     {
@@ -287,8 +287,8 @@
       "id": "approval-replay",
       "title": "审批恢复与重复执行",
       "category": "复现实验",
-      "description": "保留提交后崩溃的双写反例，对照事务回执、拒绝、回滚、双进程和业务键冲突。",
-      "environment": "macOS arm64 / Python 3.12 · Pydantic AI 2.68.0 · 合成模型、本地 SQLite",
+      "description": "脚本与依赖请一起更新。对照崩溃后的记录和重放返回值，分清工具重入与重复登记。",
+      "environment": "macOS arm64 / Python 3.12 · Pydantic AI 2.81.0 · 合成模型、本地 SQLite",
       "source": "/cases/pydantic-ai-approval-replay-lab",
       "files": [
         {

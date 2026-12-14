@@ -21,7 +21,7 @@
 
 - [Browser Use 文件交付实验：下载好了，交付的是这次的报表吗？](https://codex.modelsp.com/cases/browser-use-download-delivery-lab)：固定 1.0.8，实际运行本地浏览器、REPL 与 HTTP 下载，比较同名旧文件、最终链接及内容回读；附三组复现包。模型调用、成功声明及修复选择由脚本合成，未测试真实模型、Cloud 或 Windows。
 
-- [Pydantic AI 审批恢复实验：同意一次，为什么登记两次？](https://codex.modelsp.com/cases/pydantic-ai-approval-replay-lab)：固定 2.68.0 SDK 的八组跨进程对照，比较崩溃重放、事务回执和业务请求键；真实本地 SQLite、合成模型与审批，未接外部业务或生产审批服务。
+- [Pydantic AI 审批恢复实验：同意一次，为什么登记两次？](https://codex.modelsp.com/cases/pydantic-ai-approval-replay-lab)：固定 2.81.0 SDK，八组跨进程对照分列工具进入次数、报表行数和回执数。用合成模型与审批写入本地 SQLite，未接外部业务或生产审批服务。
 
 - [Agent Framework 恢复实验：报表为什么还用旧模板？](https://codex.modelsp.com/cases/agentframework-checkpoint-arguments-lab)：在固定 Core 1.26.0 中走完跨进程恢复、SDK 函数调用与文件回读，比较新参数与旧模板产物；附八组对照与固定依赖，聊天和审阅响应为合成输入，未调用真实模型或外部业务。
 

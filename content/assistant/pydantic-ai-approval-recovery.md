@@ -5,6 +5,8 @@ terms:
   - "pydantic-ai-slim"
   - "DeferredToolResults"
   - "DeferredToolRequests"
+  - "Pydantic AI 2.81.0"
+  - "同意一次为什么登记两次"
   - "Pydantic AI 2.69.0"
   - "HandleDeferredToolCalls"
   - "RequestInput"
@@ -16,10 +18,10 @@ sources:
     href: "https://github.com/modelsell/codex-study-club/blob/main/docs/operations/reviews/2026-11-18.md"
 ---
 
-`DeferredToolRequests` 表示本次运行在等审批或外部结果；用 `DeferredToolResults(approvals=...)` 提交批准，不能据此证明业务已经提交或只执行一次。
+批准只表示允许调用。重启后先按业务键核对目标记录和执行回执。外部服务结果未知时，暂停自动重发，先做可信回读或按该服务的幂等契约处理。本地没有回执也可能已经写入。
 
-本站固定 pydantic-ai-slim 2.68.0 的八组实验，使用合成 FunctionModel 和审批响应，实际运行 SDK、子进程与本地 SQLite。业务已提交但新会话尚未保存时，重放旧待审历史让普通工具登记两条记录；把报表和回执放在同库事务后，工具仍进入两次，但相同业务请求只提交一条。还对照了拒绝、提交前回滚、双进程重放、同键参数冲突和两个独立请求。
+公开脚本与依赖请一起下载。本站用 `pydantic-ai-slim 2.81.0` 跑了八组，真实 SDK、子进程和本地 SQLite，合成模型与审批。`DeferredToolRequests` 表示仍在等待。拿旧历史和同一份 `DeferredToolResults` 再次恢复，工具可能重入。
 
-关联文章及其下载脚本固定在 pydantic-ai-slim 2.68.0。官方 v2.69.0 将 RequestInput 合并并弃用为可带 resume token 的 HandleDeferredToolCalls 入口；本站另有一轮六组 2.69.0 SDK/SQLite/子进程实验，结果记录在第二来源中，未包装成公开复现脚本。实验观察到保存 token 不会恢复原进程等待；在新 run 中重新提交已保存的审批历史是另一条流程。它未验证生产认证/UI、外部服务或 durable engine，不能据此宣称 exactly-once。阅读原文时请区分固定 2.68.0 的八组公开复现与 2.69.0 的独立研究范围。
+按工具进入次数、报表行数、回执数读结果。直接插入组是 2/2/0，同一事务按业务键保存回执的组是 2/1/1。对照 `after_crash`、`replay_result` 和 `saved_receipts` 核实第一次的行号。不同业务键即使同标题也可以是 2/2/2。未测外部业务、真人审批或持久化引擎。
 
-先核对实际业务回执、数据库记录及持久化历史，再决定如何续接。外部服务结果未知时，需可信回读或该服务的幂等契约，不能拿本地没有回执当作外部没执行。脚本和固定依赖见原文；未测试真人审批、生产认证、durable engine 或真实模型/业务接口。
+首发八组用 2.68.0。另有六组 2.69.0 的 `HandleDeferredToolCalls` 研究，保存 token 不会恢复原进程等待。用旧历史发起新运行是另一条路径。公开下载未测试该 handler。

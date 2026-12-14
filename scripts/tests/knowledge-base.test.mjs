@@ -57,7 +57,7 @@ test("documented snake_case names outrank generic comparison intent without pref
   assert.equal(searchKnowledgeBase("AGENTS.md 和 Skill 的区别")[0]?.entry.id, "assistant:agents-and-skills");
 });
 
-test("Pydantic AI 2.69 handler questions retrieve the 2.68 experiment with its version boundary", () => {
+test("Pydantic AI handler questions distinguish the 2.69 research from the current download", () => {
   const href = "/cases/pydantic-ai-approval-replay-lab";
   for (const question of [
     "Pydantic AI 2.69.0 HandleDeferredToolCalls resume token",
@@ -66,10 +66,36 @@ test("Pydantic AI 2.69 handler questions retrieve the 2.68 experiment with its v
     const matches = searchKnowledgeBase(question);
     assert.equal(matches[0]?.entry.id, "assistant:pydantic-ai-approval-recovery", question);
     assert.ok(sourcesForMatches(matches).some((source) => source.href === href), question);
+    assert.ok(localKnowledgeAnswer(matches).includes("2.81.0"), question);
+    assert.ok(localKnowledgeAnswer(matches).includes("2.69.0"), question);
     assert.ok(localKnowledgeAnswer(matches).includes("2.68.0"), question);
     assert.ok(localKnowledgeAnswer(matches).includes("保存 token 不会恢复原进程等待"), question);
     assert.ok(sourcesForMatches(matches).some((source) => source.href.endsWith("reviews/2026-11-18.md")), question);
   }
+});
+
+test("approval replay questions and report keys find the lab and its retry boundary", () => {
+  const href = "/cases/pydantic-ai-approval-replay-lab";
+  for (const question of [
+    "同意一次为什么登记两次", "Pydantic AI 执行回执", "guarded_crash_after_commit_replay",
+    "saved_receipts", "pydantic-approval-replay-lab.py", "pydantic-approval-replay-requirements.txt",
+  ]) {
+    const matches = searchKnowledgeBase(question);
+    assert.ok(sourcesForMatches(matches.slice(0, 1)).some((source) => source.href === href), question);
+    const answer = localKnowledgeAnswer(matches);
+    assert.match(answer, /2\.81\.0/, question);
+    assert.match(answer, /暂停.*重发/, question);
+  }
+});
+
+test("local excerpts preserve code identifiers and stop at a sentence boundary", () => {
+  const entry = {
+    ...knowledgeBase.find((item) => item.kind === "case"),
+    content: "请查 `register_report` 的 `row_id`。".repeat(40),
+  };
+  const excerpt = localKnowledgeAnswer([{ entry, score: 1 }]).split("\n\n").at(-2);
+  assert.match(excerpt, /^(请查 register_report 的 row_id。)+$/);
+  assert.ok(excerpt.length <= 520);
 });
 
 test("Deep Agents storage questions do not receive the AGENTS.md rules answer", () => {

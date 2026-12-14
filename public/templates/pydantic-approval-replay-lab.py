@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline SDK experiment: approval, crash, replay, and a local transaction.
 
-Requires pydantic-ai-slim==2.68.0. All model replies are FunctionModel fixtures.
+Requires pydantic-ai-slim==2.81.0. All model replies are FunctionModel fixtures.
 Only freshly created local SQLite databases are changed; no external service runs.
 This is not a production approval service or a distributed exactly-once guarantee.
 """
@@ -19,7 +19,10 @@ import tempfile
 import time
 from dataclasses import dataclass
 
-VERSION = "2.68.0"
+if not __debug__:
+    raise SystemExit("Checks require assertions. Remove -O/-OO and unset PYTHONOPTIMIZE.")
+
+VERSION = "2.81.0"
 TITLE = "Synthetic weekly report"
 
 
@@ -64,8 +67,6 @@ def child(plan):
     )
     from pydantic_ai.models.function import FunctionModel
     model_settings.ALLOW_MODEL_REQUESTS = False
-    assert importlib.metadata.version("pydantic-ai-slim") == VERSION
-
     @dataclass
     class Dependencies:
         folder: Path
@@ -147,7 +148,6 @@ def inspect(folder):
 
 
 def main():
-    assert importlib.metadata.version("pydantic-ai-slim") == VERSION
     sequence = 0
     with tempfile.TemporaryDirectory(prefix="approval-replay-lab-") as temp:
         root = Path(temp)
@@ -189,12 +189,19 @@ def main():
             history_digest = hashlib.sha256((f / "paused.json").read_bytes()).hexdigest()
             run(plan(f, "resume", mode=mode, crash="after_commit"), code=73)
             after_crash = inspect(f)
-            assert after_crash["effects"] == 1 and not list(f.glob("completed-*.json"))
+            assert after_crash["effects"] == after_crash["invocations"] == 1
+            assert not list(f.glob("completed-*.json"))
+            assert after_crash["saved_receipts"] == (after_crash["rows"] if mode == "guarded" else [])
             response = run(plan(f, "resume", mode=mode)); state = inspect(f)
             assert hashlib.sha256((f / "paused.json").read_bytes()).hexdigest() == history_digest
             assert state["effects"] == expected and state["invocations"] == 2
-            assert response["tool_returns"][-1] == state["rows"][-1 if mode == "naive" else 0]
+            replay_result = response["tool_returns"][-1]
+            assert state["rows"][0] == after_crash["rows"][0]
+            assert state["saved_receipts"] == after_crash["saved_receipts"]
+            assert replay_result == state["rows"][-1]
+            assert all(row["business_key"] == "request-A" for row in state["rows"])
             results.append({"case": mode + "_crash_after_commit_replay", "crash_exit": 73,
+                            "after_crash": after_crash, "replay_result": replay_result,
                             "paused_history_unchanged": True, **state})
 
         f = folder("rollback")
@@ -240,6 +247,12 @@ def main():
 
         attempts = sum(path.read_text().count("blocked\n") for path in root.rglob("network-attempts"))
         assert attempts == 0
+        # Entries, committed reports and persisted receipts are three different counts.
+        counts = [(r["invocations"], r["effects"], r["receipts"]) for r in results]
+        assert counts == [(0, 0, 0), (1, 1, 1), (2, 2, 0), (2, 1, 1),
+                          (2, 1, 1), (2, 1, 1), (2, 1, 1), (2, 2, 2)], counts
+        for state in results:
+            assert all(receipt in state["rows"] for receipt in state["saved_receipts"])
         print(json.dumps({"sdk": "pydantic-ai-slim", "version": VERSION,
                           "python": ".".join(map(str, sys.version_info[:3])), "cases": len(results),
                           "results": results, "network_attempts": attempts,
@@ -247,6 +260,10 @@ def main():
 
 
 if __name__ == "__main__":
+    for package in ("pydantic-ai-slim", "pydantic-graph"):
+        if importlib.metadata.version(package) != VERSION:
+            raise SystemExit(f"Expected {package}=={VERSION}. Install the matching requirements file.")
+
     if len(sys.argv) > 1 and sys.argv[1] == "_child":
         try:
             print(json.dumps(child(json.loads(sys.argv[2]))))

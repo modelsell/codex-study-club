@@ -26,6 +26,13 @@ function readServerCategory() {
 
 const suggestedKeywords = ["OpenHands", "Claude Code", "CI", "续接"];
 
+// A question copied from a title may use a different keyboard or omit punctuation.
+// Preserve dots, dashes and underscores in version numbers, slugs and file names.
+function normalizeSearch(value: string) {
+  const lower = value.toLocaleLowerCase();
+  return lower.replace(/[，,？?！!：:]/g, "").trim() || lower.trim();
+}
+
 export function CaseLibrary({ items }: { items: CaseListItem[] }) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
@@ -34,14 +41,13 @@ export function CaseLibrary({ items }: { items: CaseListItem[] }) {
   const searchIndex = useMemo(
     () => items.map((item) => ({
       item,
-      text: [item.title, item.summary, item.surface, item.level, item.slug, item.kind, item.evidence, getCaseCategoryLabel(item.category)]
+      text: normalizeSearch([item.title, item.summary, item.surface, item.level, item.slug, item.kind, item.evidence, getCaseCategoryLabel(item.category)]
         .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase(),
+        .join(" ")),
     })),
     [items],
   );
-  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
   const matchingItems = searchIndex
     .filter(({ text }) => terms.every((term) => text.includes(term)))
     .map(({ item }) => item);

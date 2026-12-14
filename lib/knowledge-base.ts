@@ -70,7 +70,9 @@ function plainText(markdown: string) {
     .replace(/^>\s?/gm, "")
     .replace(/^[-*+]\s+/gm, "")
     .replace(/^\d+\.\s+/gm, "")
-    .replace(/[`*_~|]/g, "")
+    .replace(/[`*~|]/g, "")
+    // Strip emphasis markers without turning register_report into registerreport.
+    .replace(/(?<!\w)_|_(?!\w)/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -269,7 +271,10 @@ export function localKnowledgeAnswer(matches: KnowledgeMatch[]) {
 
   if (best.entry.kind === "assistant") return best.entry.content;
 
-  const excerpt = plainText(best.entry.content).slice(0, 520);
+  const text = plainText(best.entry.content);
+  const prefix = text.slice(0, 520);
+  const end = Math.max(prefix.lastIndexOf("。"), prefix.lastIndexOf("？"), prefix.lastIndexOf("！"));
+  const excerpt = text.length > prefix.length && end >= 260 ? prefix.slice(0, end + 1) : prefix;
   return [
     `本地资料库中最相关的是《${best.entry.title}》。`,
     best.entry.summary,
