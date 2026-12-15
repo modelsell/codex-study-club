@@ -1,6 +1,6 @@
 # 持续选题池
 
-维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-14（Asia/Shanghai）。
+维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-15（Asia/Shanghai）。
 
 11-30 09:04 轮：T15 11-23 原七日回看完成。Browser Use 官方 1.0.9 最新 Release 内容（proxy rotation / Claude prompt caching）不涉及本文 1.0.8 下载对照；#6479/#6447 与 #6481/#6448/#6505 均未关闭/合并，无须更改固定稿。无新增独立读者任务产物，保留原文、首发日与 12-23 三十日窗口；详见[当日复盘](reviews/2026-11-30.md)。
 
@@ -18,6 +18,8 @@
 - 每次调整同步本文件、BACKLOG 和当日复盘。证据台账留在这里，BACKLOG 只保留当前排序，避免多个完整选题清单互相漂移。
 
 ## 当前选题状态
+
+12-15 [修复工具包定位和按文件名找原文](reviews/2026-12-15.md)。[T21 采集扩展](#12-15-邮件采集扩展)补到近期独立报告，进入研究。未发新稿，下一项原期回看仍为 12-17 T23。
 
 12-14 [修订 T23](reviews/2026-12-14.md)。同一业务键重放时，直接插入会新增第二行，按键保存回执可返回第一行。[晚间复核](reviews/2026-12-14.md#晚间独立核验)确认两份下载与 2.81.0 实验一致。两帖未出现新回复，尚无本站读者在外部服务复现的证据。保留原页，12-17 按原首发回看。
 
@@ -502,6 +504,18 @@
 - **11-13 正式发布**：内容完整 SHA `41221bd400b2745d75a17a1b2c611895b8a7f127` 的 Quality / Workers 成功，正式正文、两文件和阅读入口/76 URL 及实际保存件八组已验。首发 11-13，转 11-20 / 12-13 观察，不以修订重算；详见[发布闭环](reviews/2026-11-13.md#t22-正式发布闭环)。
 
 ## T21：邮件 Agent 的处理覆盖率与只读对账
+
+### 12-15 邮件采集扩展
+
+给维护邮件分类和草稿流程的人。流程显示完成时，怎样分清信件没取到、被规则跳过、还是没生成草稿？计划交付一份按消息 ID 对照来源清单、逐页读取、游标和草稿回执的记录表。以下资料于 2026-12-15 核对，上游日期按 UTC。
+
+- [n8n 原报告](https://community.n8n.io/t/i-let-an-n8n-ai-assistant-run-my-business-inbox-for-10-days-15-of-64-emails-were-never-touched/327116)（11-06，版本未给）与[同作者 12-08 补述](https://community.n8n.io/t/how-do-you-detect-silent-failures-in-successful-n8n-workflows/334140/6)只算一组。作者从 17 封无标签邮件扣掉关停后到达的 2 封。余下 15 封中有 3 封对应失败执行，12 封在执行均成功的日期到达。缺标签本身不能定位漏在哪一步。[11-16 另一次自测](https://community.n8n.io/t/n8n-gmail-trigger-skipping-emails-5-reasons-i-reproduced-and-the-fix-for-each/329056)用自建 n8n 2.42，重启后仍取到满足条件的未读信。
+- 另一位作者在 [11-25 的 #357](https://github.com/moldovancsaba/salesleadgenerator/issues/357) 描述仅读首屏 50 条、积压时旧信无法进入处理的问题。[旧代码](https://github.com/moldovancsaba/salesleadgenerator/blob/1980caaf618f22ef17889b11958a19c706743403/app/lib/gmail-sync-store.ts#L121-L129)只发一次列表请求。[修订代码](https://github.com/moldovancsaba/salesleadgenerator/blob/ca21b1441a6acaa9dd812e0dbdd6c5ee0053528a/app/lib/gmail-sync-store.ts#L132-L176)会续页，但已有 ID 时若后页返回非成功状态，仍会交回已有 ID，`apiFailed` 与 `truncated` 都为假。两个提交的根清单分别标 2.4.390、2.4.391。初查子目录清单返回 404，已改查根目录。版本标签查询也返回 404，未确认线上版本。此处仅为源码阅读。
+- [Gmail REST v1 列表](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list)用 `nextPageToken` 续页，`resultSizeEstimate` 是估计值。[同步指南](https://developers.google.com/workspace/gmail/api/guides/sync)要求历史游标过期返回 404 时重新全量同步。两份文档初发日期未确认。另有 [12-03 的 Claude Gmail 报告](https://github.com/anthropics/claude-ai-mcp/issues/1389)和[12-06 独立跟帖](https://github.com/anthropics/claude-ai-mcp/issues/1389#issuecomment-7466883498)提到没有续页令牌，客户端版本未给。[Google 托管工具](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads)的说明（初发日未确认）不能代替该连接器实测，不能从估计值或令牌缺失推断同一根因。
+
+保留采集研究。先在可控环境对照 50 与 51 封、首屏全被跳过、第二页失败及重启，用独立来源清单和产物回读验收。现有工具只审离线输入，缺本地采集与真实业务回读，本轮不写成实战。12-12 已结案的原窗口不重开。
+
+### T21 既有实验与回看
 
 - **12-12 原三十日结案**：按11-12首发到期判断，独立可归因的读者任务收益证据不足；保留工具1.0/输入1/三文件、稳定正文及限定为离线工具实践的推荐，12-09来源校订不重算、不自动延窗。当前10个必要来源各一次200，六官方主文/pre、两论坛4/4与16/16正文/日期及#988原文/15评论保持；六项编辑可定位，无正文/索引/工具必改，三文件仅静态同基线、旧32未跑。09:02实读原11-12—12-11精确本站流699浏览/373活跃/1850事件、62/62行、UI非抽样100%；正文6/6/19。维护未洗/属性时区未重审/数据可迟到，不当独立人数、任务完成、收益或增长。新采集/hosted实验仍须独立需求及真实采集/产物回读条件，旧成果保留不补新题票；明日T22原期及其他已结窗口保持，见[完整判断与证据](reviews/2026-12-12.md)。
 
