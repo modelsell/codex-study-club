@@ -61,3 +61,32 @@ test("invalid frontmatter fails without replacing the previous snapshot", (t) =>
   assert.notEqual(run("--check").status, 0);
   assert.deepEqual(fs.readFileSync(snapshot), before);
 });
+
+test("case downloads follow local links, including shared files outside the toolkit", (t) => {
+  const { source, snapshot, run } = fixture(t);
+  fs.appendFileSync(source, [
+    "",
+    "[shared](/templates/shared.md?source=guide#first)",
+    "[again](/templates/shared.md)",
+    "<a download href='/templates/examples/SKILL.md'>Skill</a>",
+    "",
+    '<p><a href="/templates/record.json">record</a></p>',
+    "",
+    '<a href=/templates/extra.txt#note>extra</a>',
+    "[external](https://example.org/templates/external.md)",
+    "![image](/templates/image.png)",
+    '<a data-href="/templates/example.md" href="/other">other</a>',
+    "`[example](/templates/inline.md)`",
+    "~~~md",
+    "[example](/templates/code.md)",
+    "~~~",
+    '<!-- <a href="/templates/hidden.md">hidden</a> -->',
+    "",
+  ].join("\n"));
+  fs.writeFileSync(path.join(path.dirname(source), "second.md"), "[shared](/templates/shared.md)\n");
+  assert.equal(run().status, 0);
+  const { cases } = JSON.parse(fs.readFileSync(snapshot, "utf8"));
+  assert.deepEqual(cases.find((item) => item.slug === "example").templateLinks,
+    ["/templates/shared.md", "/templates/examples/SKILL.md", "/templates/record.json", "/templates/extra.txt"]);
+  assert.deepEqual(cases.find((item) => item.slug === "second").templateLinks, ["/templates/shared.md"]);
+});

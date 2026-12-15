@@ -12,6 +12,7 @@ export type CaseStudy = {
   title: string;
   summary: string;
   category: string;
+  templateLinks?: string[];
   markdown: string;
   cover?: string;
   imageAlt?: string;

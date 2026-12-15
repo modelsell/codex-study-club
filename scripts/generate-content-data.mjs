@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
+import MarkdownIt from "markdown-it";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentRoot = path.join(root, "content");
@@ -46,6 +47,20 @@ function parseMarkdown(filePath) {
   };
 }
 
+const caseMarkdown = new MarkdownIt({ html: true });
+
+// Index actual links, including raw download anchors. Rendering first keeps code
+// samples escaped, and a per-case set preserves references shared across guides.
+function caseTemplateLinks(markdown) {
+  if (!markdown.includes("/templates/")) return undefined;
+  const html = caseMarkdown.render(markdown).replace(/<!--[\s\S]*?-->/g, "");
+  const links = new Set();
+  for (const match of html.matchAll(/<a\b[^>]*?\shref\s*=\s*["']?(\/templates\/[^"'?#\s>]+)/gi)) {
+    links.add(match[1]);
+  }
+  return links.size ? [...links] : undefined;
+}
+
 function readCases() {
   return listMarkdownFiles(path.join(contentRoot, "cases"))
     .map((filePath) => {
@@ -58,6 +73,7 @@ function readCases() {
         title: parsed.title,
         summary: String(parsed.data.description || parsed.data.summary || "Codex 实战案例"),
         category: path.basename(path.dirname(filePath)),
+        templateLinks: caseTemplateLinks(parsed.markdown),
         markdown: parsed.markdown,
         cover: parsed.data.cover ? String(parsed.data.cover) : firstImage,
         imageAlt: parsed.data.imageAlt ? String(parsed.data.imageAlt) : parsed.title,

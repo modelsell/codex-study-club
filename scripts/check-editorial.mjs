@@ -30,7 +30,10 @@ for (const pack of data.toolkits) {
   for (const file of pack.files) {
     assert.ok(file.href.startsWith("/templates/") && !file.href.includes(".."), `Invalid artifact path: ${file.href}`);
     assert.ok(fs.statSync(path.join(root, "public", file.href)).isFile(), `Missing artifact: ${file.href}`);
-    assert.ok(source.markdown.includes(file.href), `Artifact absent from source guide: ${file.href}`);
+    const linked = pack.source.startsWith("/cases/")
+      ? source.templateLinks?.includes(file.href)
+      : source.markdown.includes(file.href);
+    assert.ok(linked, `Artifact absent from source guide: ${file.href}`);
   }
 }
 assert.ok(documents.has(data.feature.href));

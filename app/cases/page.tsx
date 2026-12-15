@@ -17,10 +17,10 @@ export default function CasesPage() {
     slug: item.slug,
     kind: readings.find((reading) => reading.href === `/cases/${item.slug}`)?.kind || "方法指南",
     evidence: readings.find((reading) => reading.href === `/cases/${item.slug}`)?.scope,
-    toolkitTerms: toolkitsFor(`/cases/${item.slug}`).flatMap((pack) => [
-      pack.title,
-      ...pack.files.map((file) => file.href.split("/").pop()),
-    ]).join(" "),
+    toolkitTerms: [
+      ...toolkitsFor(`/cases/${item.slug}`).map((pack) => pack.title),
+      ...(item.templateLinks ?? []).map((href) => href.split("/").pop()),
+    ].join(" "),
     title: item.title,
     summary: item.summary,
     category: item.category,
