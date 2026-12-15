@@ -33,7 +33,9 @@ function normalizeSearch(value: string) {
   return lower.replace(/[，,？?！!：:]/g, "").trim() || lower.trim();
 }
 
-export function CaseLibrary({ items }: { items: CaseListItem[] }) {
+type SearchItem = CaseListItem & { toolkitTerms: string };
+
+export function CaseLibrary({ items }: { items: SearchItem[] }) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
   const kinds = [...new Set(items.map((item) => item.kind || "方法指南"))];
@@ -41,7 +43,7 @@ export function CaseLibrary({ items }: { items: CaseListItem[] }) {
   const searchIndex = useMemo(
     () => items.map((item) => ({
       item,
-      text: normalizeSearch([item.title, item.summary, item.surface, item.level, item.slug, item.kind, item.evidence, getCaseCategoryLabel(item.category)]
+      text: normalizeSearch([item.title, item.summary, item.surface, item.level, item.slug, item.kind, item.evidence, item.toolkitTerms, getCaseCategoryLabel(item.category)]
         .filter(Boolean)
         .join(" ")),
     })),
@@ -71,7 +73,7 @@ export function CaseLibrary({ items }: { items: CaseListItem[] }) {
             autoComplete="off"
             id="case-search"
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索任务、工具或遇到的问题"
+            placeholder="搜索任务、工具或配套文件名"
             type="search"
             value={query}
             aria-describedby="case-search-help"

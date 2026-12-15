@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { MarkdownContent } from "@/components/markdown-content";
 import { SiteFooter } from "@/components/site-footer";
+import { ToolkitLinks } from "@/components/toolkit-links";
 import { SiteHeader } from "@/components/site-header";
 import { getUpdate, updates } from "@/lib/content";
 
@@ -42,6 +43,7 @@ export default async function UpdateDetailPage({ params }: Props) {
           </div>
           <h1>{item.title}</h1>
           <p className="article-lead">{item.excerpt}</p>
+          <ToolkitLinks source={`/community/updates/${item.slug}`} />
           <MarkdownContent content={item.markdown} />
           <Link className="article-community-cta" href="/community">
             参与下一次讨论

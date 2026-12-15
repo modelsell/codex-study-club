@@ -4,7 +4,7 @@ import styles from "@/components/case-library.module.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { cases } from "@/lib/content";
-import { readings } from "@/lib/editorial";
+import { readings, toolkitsFor } from "@/lib/editorial";
 
 export const metadata: Metadata = {
   title: "Agent 文章与实验",
@@ -17,6 +17,10 @@ export default function CasesPage() {
     slug: item.slug,
     kind: readings.find((reading) => reading.href === `/cases/${item.slug}`)?.kind || "方法指南",
     evidence: readings.find((reading) => reading.href === `/cases/${item.slug}`)?.scope,
+    toolkitTerms: toolkitsFor(`/cases/${item.slug}`).flatMap((pack) => [
+      pack.title,
+      ...pack.files.map((file) => file.href.split("/").pop()),
+    ]).join(" "),
     title: item.title,
     summary: item.summary,
     category: item.category,

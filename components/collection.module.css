@@ -28,6 +28,14 @@
 .grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
 .pack { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 7px; padding: 25px; min-width: 0; background: var(--surface); }
 .packTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 10px; color: var(--agent-dark); }
+.pack:target { border-color: var(--agent-dark); box-shadow: 0 0 0 1px var(--agent-dark); }
+.packTop a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-block: -12px; font-size: 12px; }
+.packTop a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.packLinks { display: grid; gap: 6px; margin-top: 12px; }
+.packLinks a { display: inline-flex; align-items: center; gap: 9px; justify-self: start; min-height: 44px; padding: 9px 12px; color: var(--agent-dark); background: var(--agent-soft); border-radius: 5px; font-size: 13px; line-height: 1.65; }
+.packLinks span { text-wrap: balance; }
+.packLinks svg { flex-shrink: 0; }
+.packLinks a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pack h3 { font-size: 21px; line-height: 1.55; font-weight: 600; margin: 21px 0 12px; }
 .pack > p { font-size: 13px; color: var(--muted); line-height: 1.9; margin: 0 0 15px; }
 .pack > small { font-size: 11px; line-height: 1.85; color: var(--muted); margin-bottom: 22px; }

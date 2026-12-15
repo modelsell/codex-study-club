@@ -22,6 +22,7 @@ for (const item of data.paths) {
   for (const href of item.links) assert.ok(documents.has(href), `Unknown path reference: ${href}`);
 }
 for (const pack of data.toolkits) {
+  assert.match(pack.id, /^[a-z][a-z0-9-]*$/, "Invalid toolkit anchor");
   assert.ok(["任务模板", "只读工具", "复现实验"].includes(pack.category), `Unknown toolkit category: ${pack.category}`);
   const source = documents.get(pack.source);
   assert.ok(source, `Unknown toolkit source: ${pack.source}`);

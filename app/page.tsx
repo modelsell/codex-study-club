@@ -6,9 +6,11 @@ import { EditorialCard } from "@/components/editorial-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { UpdateList } from "@/components/update-list";
-import { editorial, readings, readingPaths } from "@/lib/editorial";
+import { editorial, readings, readingPaths, toolkitGroups } from "@/lib/editorial";
 import { updates } from "@/lib/content";
 import styles from "./page.module.css";
+
+const toolkitIcons = { templates: FileText, checks: Check, experiments: Layers3 };
 
 export default function Home() {
   const recentUpdates = [...updates].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
@@ -54,7 +56,16 @@ export default function Home() {
         <section className={"shell " + styles.takeaway} aria-labelledby="toolkit-heading">
           <div><span className={styles.label}>03 / 把方法带走</span><h2 id="toolkit-heading">读完之后，<br />留下一份自己的成果。</h2><p>任务模板、只读检查器和固定版本实验包。<br />每份工具都连接到使用说明与验证范围。</p><Link href="/toolkit" className={styles.inkButton}>打开工具包 <ArrowUpRight size={18} /></Link></div>
           <div className={styles.fileStack}>
-            {[{ name: "一份清楚的任务", format: "任务模板", icon: FileText }, { name: "一次有依据的检查", format: "只读工具", icon: Check }, { name: "一组可复查的对照", format: "复现实验", icon: Layers3 }].map(({name,format,icon:Icon}) => <Link href="/toolkit" key={name}><Icon size={24} /><div><span>{format}</span><strong>{name}</strong></div><ArrowUpRight size={19} /></Link>)}
+            {toolkitGroups.map(({ id, label, example }) => {
+              const Icon = toolkitIcons[id];
+              return (
+                <a href={`/toolkit#${id}`} key={id}>
+                  <Icon aria-hidden="true" size={24} />
+                  <div><span>{label}</span><strong>{example}</strong></div>
+                  <ArrowUpRight aria-hidden="true" size={19} />
+                </a>
+              );
+            })}
           </div>
         </section>
 

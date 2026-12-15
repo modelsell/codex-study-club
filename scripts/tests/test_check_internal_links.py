@@ -82,6 +82,24 @@ class LinkCheckTest(unittest.TestCase):
             server.server_close()
             thread.join()
 
+    def test_toolkit_fragments_require_one_matching_id(self):
+        pages = {
+            "/sitemap.xml": "<urlset><url><loc>https://site.example/guide</loc></url></urlset>",
+            "/guide": '<a href="/toolkit#experiments">Group</a><a href="/toolkit#my%2Dpack">Files</a>',
+            "/toolkit": '<section id="experiments"><article id="my-pack"></article></section>',
+        }
+
+        def get(path):
+            return 200, pages[path], "text/html"
+
+        with patch.object(checker.LocalClient, "get", side_effect=get):
+            self.assertEqual(checker.check_site("http://127.0.0.1:3107"), (1, 1, []))
+            pages["/toolkit"] = '<div id="my-pack"></div><div id="my-pack"></div>'
+            self.assertCountEqual(checker.check_site("http://127.0.0.1:3107")[2], [
+                ("/guide", "/toolkit#experiments", "MISSING_FRAGMENT"),
+                ("/guide", "/toolkit#my-pack", "DUPLICATE_FRAGMENT"),
+            ])
+
     def test_network_failure_is_not_reported_as_404(self):
         client = checker.LocalClient("http://127.0.0.1:3107")
         with patch.object(client.opener, "open", side_effect=URLError("offline")):

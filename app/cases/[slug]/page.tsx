@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, Clock3 } from "lucide-react";
 import { MarkdownContent } from "@/components/markdown-content";
 import styles from "@/components/case-reading.module.css";
 import { SiteFooter } from "@/components/site-footer";
+import { ToolkitLinks } from "@/components/toolkit-links";
 import { SiteHeader } from "@/components/site-header";
 import { getCaseCategoryLabel } from "@/lib/case-categories";
 import { cases, getCase } from "@/lib/content";
@@ -70,6 +71,7 @@ export default async function CaseDetailPage({ params }: Props) {
                 {item.checkedAt ? (
                   <p className={styles.checkedAt}>内容核对 <time dateTime={item.checkedAt}>{item.checkedAt}</time></p>
                 ) : null}
+                <ToolkitLinks source={`/cases/${item.slug}`} />
               </header>
               <MarkdownContent content={item.markdown} />
               <section aria-labelledby="continue-reading" className={styles.continueReading}>

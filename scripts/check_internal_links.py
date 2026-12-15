@@ -1,5 +1,6 @@
 """Check rendered page links against a local production server, without external requests."""
 import argparse
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import PurePosixPath
 import sys
@@ -13,10 +14,13 @@ class LinkParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.links = []
+        self.ids = Counter()
 
     def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if attributes.get("id"):
+            self.ids[attributes["id"]] += 1
         if tag in ("a", "area"):
-            attributes = dict(attrs)
             href = attributes.get("href")
             if href:
                 download = ((attributes.get("download") or "")
@@ -96,6 +100,7 @@ def check_site(base_url):
     client.origins.add(site.netloc)
     targets = {}
     download_sources = {}
+    toolkit_fragments = {}
     failures = []
     for location in locations:
         url = urlsplit(location)
@@ -112,15 +117,28 @@ def check_site(base_url):
             target = internal_target(href, location, client.origins)
             if target is not None:
                 targets.setdefault(target, set()).add(path)
+                # Toolkit links must land on exactly one server-rendered group or pack.
+                if urlsplit(target).path == "/toolkit":
+                    fragment = unquote(urlsplit(href.strip()).fragment)
+                    if fragment:
+                        toolkit_fragments.setdefault(target, {}).setdefault(fragment, set()).add(path)
                 if expects_non_html_download(target, download):
                     download_sources.setdefault(target, set()).add(path)
     for target, sources in sorted(targets.items()):
-        status, _, content_type = client.get(target)
+        status, html, content_type = client.get(target)
         if status != 200:
             failures.extend((source, target, status) for source in sorted(sources))
         elif content_type.split(";", 1)[0].strip().lower() in ("text/html", "application/xhtml+xml"):
             failures.extend((source, target, "DOWNLOAD_HTML")
                             for source in sorted(download_sources.get(target, ())))
+        if target in toolkit_fragments and status == 200:
+            parser = LinkParser()
+            parser.feed(html)
+            for fragment, origins in toolkit_fragments[target].items():
+                count = parser.ids[fragment]
+                if count != 1:
+                    reason = "MISSING_FRAGMENT" if count == 0 else "DUPLICATE_FRAGMENT"
+                    failures.extend((source, f"{target}#{fragment}", reason) for source in sorted(origins))
     return len(locations), len(targets), failures
 
 
