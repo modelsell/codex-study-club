@@ -19,7 +19,7 @@
 
 ## 当前选题状态
 
-12-15 [修复工具包定位和按文件名找原文](reviews/2026-12-15.md)。[T21 采集扩展](#12-15-邮件采集扩展)补到近期独立报告，进入研究。未发新稿，下一项原期回看仍为 12-17 T23。
+12-15 [修复工具包定位和按文件名找原文](reviews/2026-12-15.md)。[晚间核验](reviews/2026-12-15.md#晚间独立核验)补齐案例正文四个文件名。[T21 采集扩展](#12-15-邮件采集扩展)按版本拆分验证条件。未发新稿，下一项原期回看仍为 12-17 T23。
 
 12-14 [修订 T23](reviews/2026-12-14.md)。同一业务键重放时，直接插入会新增第二行，按键保存回执可返回第一行。[晚间复核](reviews/2026-12-14.md#晚间独立核验)确认两份下载与 2.81.0 实验一致。两帖未出现新回复，尚无本站读者在外部服务复现的证据。保留原页，12-17 按原首发回看。
 
@@ -514,6 +514,15 @@
 - [Gmail REST v1 列表](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list)用 `nextPageToken` 续页，`resultSizeEstimate` 是估计值。[同步指南](https://developers.google.com/workspace/gmail/api/guides/sync)要求历史游标过期返回 404 时重新全量同步。两份文档初发日期未确认。另有 [12-03 的 Claude Gmail 报告](https://github.com/anthropics/claude-ai-mcp/issues/1389)和[12-06 独立跟帖](https://github.com/anthropics/claude-ai-mcp/issues/1389#issuecomment-7466883498)提到没有续页令牌，客户端版本未给。[Google 托管工具](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads)的说明（初发日未确认）不能代替该连接器实测，不能从估计值或令牌缺失推断同一根因。
 
 保留采集研究。先在可控环境对照 50 与 51 封、首屏全被跳过、第二页失败及重启，用独立来源清单和产物回读验收。现有工具只审离线输入，缺本地采集与真实业务回读，本轮不写成实战。12-12 已结案的原窗口不重开。
+
+**12-15 晚间补核。** 上述三个 n8n 话题及两个 GitHub 帖子的正文和可见评论与上午一致。按[旧版单页限制](https://github.com/moldovancsaba/salesleadgenerator/blob/1980caaf618f22ef17889b11958a19c706743403/app/lib/gmail-sync-store.ts#L45)和[修订版的三项限制](https://github.com/moldovancsaba/salesleadgenerator/blob/ca21b1441a6acaa9dd812e0dbdd6c5ee0053528a/app/lib/gmail-sync-store.ts#L35-L37)拆分下一步。以下为源码判断和待做对照，未执行应用或连接邮箱。
+
+| 对照 | 验收要点 |
+| --- | --- |
+| 2.4.390，50 / 51 封 | 核首批 ID，独立清单中的第 51 封是否进入处理 |
+| 2.4.391，150 / 151 封 | 正常返回最多 150 个 ID，检查截取标记与下轮能否补齐 |
+| 2.4.391，250 / 251 封 | 每次请求上限 250，每轮最多十页。明确给出续页令牌，核实下一次请求，单凭样本数不能证明发生翻页 |
+| 首屏有 ID，第二页中断 | [重试封装](https://github.com/moldovancsaba/salesleadgenerator/blob/ca21b1441a6acaa9dd812e0dbdd6c5ee0053528a/lib/integration-http.ts#L24-L41)最终返回非成功响应与抛出异常分开测。前者可能在反转、截取前返回已有 ID。核对[游标与成功时间](https://github.com/moldovancsaba/salesleadgenerator/blob/ca21b1441a6acaa9dd812e0dbdd6c5ee0053528a/app/lib/gmail-sync-store.ts#L585-L608)、重启后仍未处理的消息 ID 及实际草稿回执。未走完分页时将覆盖情况标为未知 |
 
 ### T21 既有实验与回看
 
