@@ -1,6 +1,6 @@
 # 持续选题池
 
-维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-15（Asia/Shanghai）。
+维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-16（Asia/Shanghai）。
 
 11-30 09:04 轮：T15 11-23 原七日回看完成。Browser Use 官方 1.0.9 最新 Release 内容（proxy rotation / Claude prompt caching）不涉及本文 1.0.8 下载对照；#6479/#6447 与 #6481/#6448/#6505 均未关闭/合并，无须更改固定稿。无新增独立读者任务产物，保留原文、首发日与 12-23 三十日窗口；详见[当日复盘](reviews/2026-11-30.md)。
 
@@ -18,6 +18,8 @@
 - 每次调整同步本文件、BACKLOG 和当日复盘。证据台账留在这里，BACKLOG 只保留当前排序，避免多个完整选题清单互相漂移。
 
 ## 当前选题状态
+
+12-16 [T25 邮件分页与重启](#t25-邮件分页与重启)上线。已复跑正式下载件，三份固定提交的本地函数实验与真实邮件流程分开记录。T21 原离线对账保留。[上午复盘](reviews/2026-12-16.md)列出实验修正及发布证据。12-17 仍按原期回看 T23。
 
 12-15 [修复工具包定位和按文件名找原文](reviews/2026-12-15.md)。[晚间核验](reviews/2026-12-15.md#晚间独立核验)补齐案例正文四个文件名。[T21 采集扩展](#12-15-邮件采集扩展)按版本拆分验证条件。未发新稿，下一项原期回看仍为 12-17 T23。
 
@@ -502,6 +504,19 @@
 - **11-13 晚间成稿**：新读 [krivonosoff161 #9667](https://github.com/microsoft/agent-framework/discussions/9667)（原 10-24 10:26:52 UTC）正文与全部回复，与 #9850 一起支持恢复后最终执行参数核对的具体任务，不计为同一缺陷两次复现。当前官方 1.26.0 Release 已于 11-13 08:28:16 UTC 发布，另环境执行完整 graph / AgentExecutor / SDK 函数调用到本地文件八组，捕获 v2 请求写出 v1 的反例（两文件同为 83 字节）；拒绝、函数失败和契约检查反向基线均有结果，socket 尝试/真实模型/外部业务操作 0。聊天 client 和布尔审阅是合成实现，不验证原生审批、FIDES 或云端。完整提纲/写法研究与六项审稿、本地质量/76 页98目标/14项检索和两下载已验，进入发布验收，见[晚间成稿](reviews/2026-11-13.md#晚间独立核验与-t22-成稿)。晨间 1.25 七组状态观察与 Release 404 保留为历史采样，不覆盖为新版实测。
 
 - **11-13 正式发布**：内容完整 SHA `41221bd400b2745d75a17a1b2c611895b8a7f127` 的 Quality / Workers 成功，正式正文、两文件和阅读入口/76 URL 及实际保存件八组已验。首发 11-13，转 11-20 / 12-13 观察，不以修订重算；详见[发布闭环](reviews/2026-11-13.md#t22-正式发布闭环)。
+
+## T25 邮件分页与重启
+
+12-16 首发[邮件 Agent 漏了最早的一封，重启能找回吗？](https://codex.modelsp.com/cases/mail-pagination-replay-lab)。接续 [T21 的采集问题](#12-15-邮件采集扩展)。维护分类和跟进流程的同事看到“成功登记 250 封，重启新增 0 封”，怎样判断最早的一封是否还能被取到？交付 [Node.js 脚本](https://codex.modelsp.com/templates/mail-page-replay.mjs)，可从来源清单追到每轮游标、登记行和预览摘要。
+
+以下资料于 2026-12-16 核对。上游日期按 UTC。
+
+- [项目 #357](https://github.com/moldovancsaba/salesleadgenerator/issues/357)（11-25）报告一次取最新 50 封，积压旧信进不了处理队列。[Claude Gmail #1389](https://github.com/anthropics/claude-ai-mcp/issues/1389)（12-03，版本未给）和[12-06 回应](https://github.com/anthropics/claude-ai-mcp/issues/1389#issuecomment-7466883498)涉及线程搜索不全、没有续页令牌。两处独立需求共同指向收齐与否的判断。第二处按一组计，未归因为第一处的实现。[n8n 原帖](https://community.n8n.io/t/i-let-an-n8n-ai-assistant-run-my-business-inbox-for-10-days-15-of-64-emails-were-never-touched/327116)（11-06）及同作者 11-16、12-08 的补述仅作一组背景，原链接见 T21。
+- Google 的 [Gmail REST v1 列表](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list)说明单页上限、续页令牌和估计总数。[同步指南](https://developers.google.com/workspace/gmail/api/guides/sync)描述历史记录同步。两页初发日未确认。所测应用用时间起点，不能套用 `historyId` 的恢复语义。
+- 读取 Sales Lead Generator 根清单、`app/lib/gmail-sync-store.ts` 和 `lib/integration-http.ts`。固定 [2.4.390](https://github.com/moldovancsaba/salesleadgenerator/commit/1980caaf618f22ef17889b11958a19c706743403)、[2.4.391](https://github.com/moldovancsaba/salesleadgenerator/commit/ca21b1441a6acaa9dd812e0dbdd6c5ee0053528a)（均 11-25）和 [2.4.412](https://github.com/moldovancsaba/salesleadgenerator/commit/c8764adb7c59c17119831a43d8763ef3526394de)（12-15）。日期为提交日，线上部署版本未确认。
+- 选入依据为已有可控的正常、错误响应、异常、页数上限与重启对照，可独立核验到每个 ID。[实验和编辑复核](reviews/2026-12-16.md#选题与编辑复核)限定为 Node.js 24.22.3、共享连接分支、合成输入与本机服务。真实邮件、客户端和业务回执待证。[#1432](https://github.com/anthropics/claude-ai-mcp/issues/1432)（12-15）是工具缺失，[#36681](https://github.com/n8n-io/n8n/issues/36681)（08-20）是 IMAP UID 状态，均不计作 Gmail 翻页线索。未另计 X 或 Reddit 讨论。
+
+12-23 / 2027-01-15 分别回看首次发布后七日、三十日。按组名、匿名 ID、每轮起点和预览回读判断能否复现，维护下载单列。T21 原窗口已于 12-12 结束。
 
 ## T21：邮件 Agent 的处理覆盖率与只读对账
 
