@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-30",
+  "checkedAt": "2026-12-16",
   "identity": {
     "name": "Agent 实践室",
     "parent": "CODEX STUDY CLUB",
@@ -15,26 +15,36 @@
     "promise": "把机制讲清，把例子做完整，把取舍留给读者。"
   },
   "feature": {
-    "href": "/cases/pptx-source-evidence-lab",
-    "eyebrow": "本期深读 / 资料整理",
-    "title": "图表里的数字，怎样带着出处交付？",
-    "description": "从 PPTX 到原始 Markdown，再到逐点 CSV 与引用记录。用重复标签、组合图与隐藏页，讲清哪些数能回查，哪些仍需人工核对。",
-    "scope": "工具实践 · 来源重建",
-    "action": "查看出处与重建步骤",
+    "href": "/cases/mail-pagination-replay-lab",
+    "eyebrow": "本期深读 / 邮件自动化",
+    "title": "邮件 Agent 漏了最早的一封，重启能找回吗？",
+    "description": "同样的 251 封信，第二页请求失败后，一组重启就补齐了，另一组却漏了第一封。差别在哪？",
+    "scope": "源码研究 · 本地对照",
+    "action": "跟着第一封信走两轮",
     "diagram": {
-      "label": "从PPTX源文件，经原始Markdown与来源点位，走到待核对项及引用记录",
-      "caption": "从一份 PPTX 开始",
+      "label": "逐封比对来源清单、列表翻页、游标、登记行和本地草稿预览",
+      "caption": "从 251 封合成邮件开始",
       "steps": [
-        "源文件",
-        "原文",
-        "点位",
-        "待核",
-        "引用"
+        "清单",
+        "翻页",
+        "游标",
+        "登记",
+        "预览"
       ],
-      "note": "按位置回查，带着明确范围引用。"
+      "note": "第 1 封信，在哪一步不见了？"
     }
   },
   "articles": [
+    {
+      "href": "/cases/mail-pagination-replay-lab",
+      "title": "邮件 Agent 漏了最早的一封，重启能找回吗？",
+      "tool": "邮件采集 / 分页与游标",
+      "kind": "源码研究",
+      "description": "第二页返回 503 和直接抛错，重启时从哪里接着读？逐封比对来源、登记行和草稿预览。",
+      "outcome": "17 组本地对照 · 逐封核对表 · 重启记录",
+      "scope": "运行三个固定版本的轮询函数。合成邮件、本地 HTTP 和文本预览，未连接真实邮箱或模型。",
+      "research": true
+    },
     {
       "href": "/cases/pptx-source-evidence-lab",
       "title": "图表里的数字，怎样带着出处交付？",
@@ -226,6 +236,7 @@
         "/cases/codex-broken-link-workflow",
         "/cases/pptx-source-evidence-lab",
         "/cases/browser-use-download-delivery-lab",
+        "/cases/mail-pagination-replay-lab",
         "/cases/email-agent-coverage-audit",
         "/cases/pydantic-ai-approval-replay-lab",
         "/cases/n8n-review-snapshot-delivery-lab"
@@ -233,6 +244,21 @@
     }
   ],
   "toolkits": [
+    {
+      "id": "mail-pagination",
+      "title": "邮件分页与重启对照",
+      "category": "复现实验",
+      "description": "比较续页失败、批次上限与游标推进，生成逐封核对表并读回本地草稿预览。",
+      "environment": "macOS arm64 / Node.js 24.22.3 · 先从 GitHub 取固定源码并审阅，再本地运行。仅合成邮件。",
+      "source": "/cases/mail-pagination-replay-lab",
+      "files": [
+        {
+          "href": "/templates/mail-page-replay.mjs",
+          "label": "17 组邮件采集实验",
+          "format": "MJS"
+        }
+      ]
+    },
     {
       "id": "pptx-source-evidence",
       "title": "PPTX 数值出处与页属性",

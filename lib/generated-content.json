@@ -215,6 +215,20 @@
       "checkedAt": "2026-10-05"
     },
     {
+      "slug": "mail-pagination-replay-lab",
+      "title": "邮件 Agent 漏了最早的一封，重启能找回吗？",
+      "summary": "用 251 封合成邮件复现翻页失败。比较第二页返回 503、请求抛错和主动停止后，游标、登记行与草稿预览各自的变化。附 17 组本地对照和逐封核对表。",
+      "category": "knowledge",
+      "templateLinks": [
+        "/templates/mail-page-replay.mjs"
+      ],
+      "markdown": "\n早班同事看到两条记录。第一轮登记了 250 封邮件，状态显示成功。重启后又查了一轮，新增 0 封。现在可以把收件箱交给下一班了吗？\n\n**先查下一轮从哪里开始。** 这次实验里，有一封信从未出现在成功返回的列表中，它的到达时间却已经落在下次查询的起点之前。即使第二页恢复正常，沿着这个起点继续查也拿不到它。\n\n这篇给维护邮件分类、客户跟进和草稿流程的人。我们用 Node.js 运行 Sales Lead Generator 三个固定提交中的轮询和重试函数，替换了邮箱、身份、联系人判断和数据库。每轮启动新进程，实际请求本机 HTTP 服务，写入本地记录，再读回文本预览。邮件是合成的，预览由实验脚本另行生成。没有连接真实 Gmail、CRM、Claude 或模型，没有创建线上草稿或发信。\n\n## 跟着第一封信走两轮\n\n先固定一张收件清单。从 00:01 UTC 起，每分钟到一封，最早的是 `m1`，最新的是 `m251`。这 251 封都应生成一份跟进预览。模拟服务按新到旧返回，`after` 只取严格晚于起点的记录。日期头和到达时间一致，测试期间不再来信。\n\n在 2.4.412 的轮询函数上，只改第二页的返回方式。表中“新增”按每轮实际写入的登记行计。\n\n| 首轮条件 | 首轮新增 | 重启后各轮新增 | 最终读回预览 | m1 去向 |\n| --- | ---: | ---: | ---: | --- |\n| 两页正常 | 150 | 101 | 251 | 第一轮已处理 |\n| 第二页连续返回 503 | 250 | 0 | 250 | 从未列到，已落在游标前 |\n| 第二页连续抛出异常 | 0 | 150、101 | 251 | 重启后处理 |\n| 同样返回 503，另加一条停止规则 | 0 | 150、101 | 251 | 重启后处理 |\n\n正常时，第一页列到 `m251` 至 `m2`，还有续页令牌。第二页只带回 `m1`。代码将两页的 ID 合并去重，反转后从最早的 `m1` 处理到 `m150`。程序记下已检查消息中最晚的时间 02:30。这个决定下轮从哪里开始的记录叫**游标**。剩下 101 封都在这条线之后。\n\n失败时，第一页完全一样。第二页首次请求和两次重试都返回了 503。函数提前交回已经取得的 250 个 ID，**没有走到反转和截取 150 条的步骤**。这次最先处理的是 `m251`。轮询把游标写到 04:11，填写成功时间，错误字段为空。下轮从 04:11 之后开始，返回空页。在这批固定日期的输入上，空页分支又把游标推进到本次运行时刻前一分钟。这时再看最新游标，已经看不到最初跨过 `m1` 的那一步了。\n\n因此，值班记录要保留**每轮的起点、各页结果和本轮保存的终点**。只保留最后一次成功时间，无法还原这次遗漏。\n\n## 同样请求三次，为什么结果相反\n\n[重试函数](https://github.com/moldovancsaba/salesleadgenerator/blob/c8764adb7c59c17119831a43d8763ef3526394de/lib/integration-http.ts#L34-L75)对这里的 GET 请求最多重试两次。最后一次仍收到 503，就把响应交回调用方。最后一次仍然抛错，就把异常往外抛。实验中的异常在传输替身内注入，没有模拟真实断网。\n\n关键在[列表函数的提前返回](https://github.com/moldovancsaba/salesleadgenerator/blob/c8764adb7c59c17119831a43d8763ef3526394de/app/lib/gmail-sync-store.ts#L132-L176)。收到非成功响应时，它用“此前有没有收集到 ID”决定是否报告 `apiFailed`。已有第一页数据时，`apiFailed` 和 `truncated` 都为假。我们加测了**第一页**连续返回 503，结果是 `gmail_list_failed`，原游标保留。把错误挪到第二页就改变了结论。\n\n异常则让该次调用在处理消息之前退出，没走到[写游标和成功时间](https://github.com/moldovancsaba/salesleadgenerator/blob/c8764adb7c59c17119831a43d8763ef3526394de/app/lib/gmail-sync-store.ts#L570-L595)的步骤。表中最后一组 `guard` 是本站加的对照。等原重试函数结束后，若列表响应仍不成功，就中止本轮。它让两种错误都保留起点，代价是下一轮要重读第一页。它只管列表响应，不处理消息详情失败，也不解决下面的页数上限。\n\n## 一页能列多少，一轮能做多少\n\n[Google 的 messages.list 参考](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list)把 `maxResults` 定义为单页上限。用 `nextPageToken` 续页，`resultSizeEstimate` 只提供估计。下面的 50、150、250 和十页是所测代码的选择。换一个采集器，先查它自己的限制。\n\n- **只取第一页。** [2.4.390](https://github.com/moldovancsaba/salesleadgenerator/blob/1980caaf618f22ef17889b11958a19c706743403/app/lib/gmail-sync-store.ts#L121-L129)遇到 50 封时一轮收齐，51 封时首轮只登记最新 50 封，第二轮没有新增。如果最新 50 封全是按规则跳过的内部信，两轮都跳过同一批，游标一直没动。此时 `m1` 还在查询范围内，却排不到第一页。\n- **一次列完，分批处理。** [2.4.391](https://github.com/moldovancsaba/salesleadgenerator/blob/ca21b1441a6acaa9dd812e0dbdd6c5ee0053528a/app/lib/gmail-sync-store.ts#L132-L176)正常路径每轮最多处理 150 个 ID。150 封首轮收齐，151 封分成 150 和 1。250 封也只取一页，分成 150 和 100。到 251 封才实际用令牌请求第二页，分成 150 和 101。这个版本同样复现了后页 503 时的 250 和 0。\n- **十页都成功，仍有下一页。** [2.4.412 的限制](https://github.com/moldovancsaba/salesleadgenerator/blob/c8764adb7c59c17119831a43d8763ef3526394de/app/lib/gmail-sync-store.ts#L34-L38)在 2,501 封时显现。第十页仍有令牌，反转能找到的最早一封却只是 `m2`。首轮处理了 `m2` 到 `m151`，重启后处理到 `m301`，有 300 份预览。剩余 2,201 封中，2,200 封在游标之后，`m1` 在游标之前。十页均返回 200，遇到非成功响应才停止的规则在这里帮不上忙。\n\n**区分两种停下来的原因。** 当已读完所有页，只是本轮处理预算用尽，可以检查剩余 ID 是否都在下轮范围内。当连最旧一页都没读到，当前批里最早的时间也可能太晚。若你维护这样的系统，考虑先把固定窗口内的 ID 分页存入待办表，确认到达末页再推进扫描边界。这样要额外保存去重和续扫状态。小规模任务也可以保留旧起点、缩小时间区间重扫，但要核对区间交界和同一时刻的多封邮件。这两种生产设计没有在本文验证。\n\n## 下载后先查这一行\n\n<a href=\"/templates/mail-page-replay.mjs\" download=\"mail-page-replay.mjs\">下载 mail-page-replay.mjs · 17 组分页与重启对照</a>\n\n在 macOS arm64、Node.js 24.22.3 上运行，只用标准库。请在自己新建、没有业务凭据的隔离目录里先审阅脚本。第一步从 GitHub 下载三个固定提交的六份源码到 `source`，逐份核对 SHA-256。网络不可用或摘要不符时停止，不要删去校验。\n\n```bash\nnode mail-page-replay.mjs prepare\n```\n\n审阅这六份文件后可断开外网。下一步会执行其中的函数，`compileFunction` 不提供安全隔离。需允许本机回环端口和子进程。不要把真实邮件、账号或令牌放入目录。\n\n```bash\nnode mail-page-replay.mjs run\n```\n\n第一行给出新建的 `mail-run-` 目录名。最后显示“通过 17 组对照”，表示预设的反例也如期出现。打开其中的 `412-251-http`，按下面的顺序检查。\n\n1. 在 `inventory.json` 中找到 `m1`。这张表先于采集生成，也用来驱动本机服务，独立于采集器的返回值。\n2. 在 `round-1.json` 查 `pages`。第一页留下令牌 `250`，接着三次请求偏移量 250 都失败。对照 `cursor.lastSyncedAt` 与 `round-2.json` 的 `from`，确认重启确实接着旧记录跑。\n3. 在 `coverage.csv` 找第一条数据。`m1,true,false,false,false,,behind_cursor` 表示应处理、没列到、没查详情、没登记、没有预览摘要，时间已经早于下轮起点。\n4. 打开相邻的 `412-251-guard`。同一个 ID 在 `rows.json` 中有登记，`drafts/m1.txt` 能读到“已收到资料 m1”，表里有这份文件的 SHA-256。脚本逐份回读并比对预期文本。本次运行目录根层的 `summary.json` 汇总各组结果。\n\n表里的 `listed` 和 `inspected` 汇总了各轮结果。前者表示列表曾经返回该 ID，后者表示发起过元数据请求。即使请求发出，也可能没读到有效邮件头。要定位哪一轮出了问题，回到对应的 `round-` 文件。\n\n再看两个容易误判的对照。`412-2-no-headers` 和 `412-2-internal` 首轮都跳过两封。前者没拿到邮件头，游标没动，第二轮拿到完整数据后登记两封。后者先读到了日期，再按内部地址规则排除，两封都不需要预览。`412-2-no-draft` 则刻意省去一份预览，登记了两行却只有一份文件，`m1` 会标成 `draft_missing`。此时要查下游，盲目重跑采集可能重复处理已经做过的工作。\n\n## 把核对表用在自己的流程里\n\n先用允许处理的测试数据固定时间范围、目标 ID 和排除理由。逐条保留列表是否返回、是否读到详情、是否登记、产物引用以及能否回读。`pending` 只说明仍在时间范围内。没有独立清单且分页未完成时，覆盖情况应记为未知。若已经有两份元数据，想先做只读对账，可用[五条消息的离线审计工具](/cases/email-agent-coverage-audit)。\n\n本次核对日为 2026-12-16。三个版本号来自仓库根清单，对应 [11 月 25 日的旧提交](https://github.com/moldovancsaba/salesleadgenerator/commit/1980caaf618f22ef17889b11958a19c706743403)、[同日的分页修订](https://github.com/moldovancsaba/salesleadgenerator/commit/ca21b1441a6acaa9dd812e0dbdd6c5ee0053528a)和 [12 月 15 日的提交](https://github.com/moldovancsaba/salesleadgenerator/commit/c8764adb7c59c17119831a43d8763ef3526394de)，日期按 UTC。未确认任何线上部署版本。实验采用共享连接分支，未测个人账号、并发写入、真实服务排序和同秒边界。代码里的时间游标与 [Gmail 历史同步](https://developers.google.com/workspace/gmail/api/guides/sync)的 `historyId` 是两种机制。\n\n[项目 #357](https://github.com/moldovancsaba/salesleadgenerator/issues/357)提出首屏积压问题。[另一位使用者的报告](https://github.com/anthropics/claude-ai-mcp/issues/1389)涉及 Claude 连接器的线程搜索。两者都提示要从来源清单核对覆盖率。本文只解释所测轮询函数，不推断其他连接器的漏件原因。\n",
+      "imageAlt": "邮件 Agent 漏了最早的一封，重启能找回吗？",
+      "level": "进阶",
+      "surface": "邮件采集 · Gmail 分页与游标 · Node.js 本地实验",
+      "checkedAt": "2026-12-16"
+    },
+    {
       "slug": "minimal-bug-fix-with-reproduction",
       "title": "给 Codex 一个能复现的 Bug：修好助手的命令漏检",
       "summary": "从本站三个真实漏检问题出发，练习保留失败输入、排除错误假设、约束最小修复，再用正例和反例验收。",
@@ -890,7 +904,11 @@
         "ci",
         "报错",
         "错误",
-        "失败",
+        "CI 失败",
+        "测试失败",
+        "构建失败",
+        "流水线失败",
+        "作业失败",
         "debug",
         "修复"
       ],
@@ -963,6 +981,31 @@
         {
           "label": "OpenAI Codex 文档",
           "href": "https://developers.openai.com/codex/"
+        }
+      ]
+    },
+    {
+      "slug": "mail-pagination",
+      "title": "Gmail 翻页失败后，重启从哪里开始查？",
+      "terms": [
+        "Gmail 翻页",
+        "Gmail 分页",
+        "Gmail 分页失败",
+        "邮件翻页失败",
+        "邮件翻页",
+        "邮件分页",
+        "邮件采集游标",
+        "第二页返回 503"
+      ],
+      "answer": "先找出失败那一轮的查询起点、各页响应和保存的游标，再用已知清单核对最早一封信。如果它比新游标更早，沿新起点重试仍可能漏掉它。没有独立清单且未读到末页时，把覆盖情况记为未知。\n\n在本站 251 封合成邮件的实验中，第二页连续返回 503 时，轮询仍登记了 250 封，重启新增 0 封。让同一页连续抛错，原起点保留，后两轮分别登记 150 和 101 封。先核对登记和草稿回执，再决定是否补做。\n\n实验运行固定提交的轮询函数，使用本机接口和文本预览。没有测试真实邮箱、模型或 Claude 连接器。",
+      "sources": [
+        {
+          "label": "邮件分页与重启的 17 组本地对照",
+          "href": "/cases/mail-pagination-replay-lab"
+        },
+        {
+          "label": "用已有元数据做离线对账",
+          "href": "/cases/email-agent-coverage-audit"
         }
       ]
     },

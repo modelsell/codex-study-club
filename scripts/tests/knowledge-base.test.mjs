@@ -24,6 +24,24 @@ function loadKnowledgeBase(code, snapshot = content) {
 
 const { knowledgeBase, searchKnowledgeBase, sourcesForMatches, knowledgeContext, localKnowledgeAnswer } = loadKnowledgeBase(source);
 
+test("mail pagination points to the replay lab and keeps offline audits distinct", () => {
+  const lab = "/cases/mail-pagination-replay-lab";
+  for (const question of ["Gmail 翻页失败", "邮件 503 重启", "behind_cursor", "mail-page-replay.mjs"]) {
+    assert.equal(searchKnowledgeBase(question)[0]?.entry.href, lab, question);
+  }
+  for (const question of ["Gmail 翻页失败", "邮件翻页失败", "Gmail 分页失败"]) {
+    const sources = sourcesForMatches(searchKnowledgeBase(question));
+    assert.equal(sources[0]?.href, lab, question);
+    assert.ok(sources.every(({ href }) =>
+      href === lab || href === "/cases/email-agent-coverage-audit"), question);
+  }
+  for (const question of ["CI 失败", "构建失败", "测试失败"]) {
+    assert.equal(searchKnowledgeBase(question)[0]?.entry.href, "/cases/diagnose-ci-failure", question);
+  }
+  assert.ok(!searchKnowledgeBase("mail-page-replay.mjs.bak").some(({ entry }) => entry.href === lab));
+  assert.equal(searchKnowledgeBase("邮件 Agent 漏了哪些任务")[0]?.entry.href, "/cases/email-agent-coverage-audit");
+});
+
 test("downloadable template filenames find their guide without accepting extensions or arbitrary code files", () => {
   const href = "/cases/email-agent-coverage-audit";
   for (const question of ["mail-coverage-audit.py", "MAIL-COVERAGE-EXAMPLE.JSON", "mail-coverage-audit-tests.py 下载"]) {

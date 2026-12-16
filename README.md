@@ -13,7 +13,9 @@
 
 发布前交叉核对官方资料和真实需求，区分源码研究、SDK/CLI 实验、工具验证与客户端实测；规范见[内容引入门槛](docs/operations/CONTENT-GATE.md)及[深度标准](docs/operations/EDITORIAL-STANDARD.md)。基于本地 Markdown 的资料助手帮助读者找到对应正文。
 
-## 本期选读（2026-12-01 整理）
+## 本期选读（2026-12-16 整理）
+
+- [邮件 Agent 漏了最早的一封，重启能找回吗？](https://codex.modelsp.com/cases/mail-pagination-replay-lab) 在三个固定提交的轮询函数上比较分页、处理上限与错误恢复。附 17 组本地对照和逐封核对表。使用合成邮件和本地预览，未接真实邮箱或模型。
 
 - [PPTX 资料摘录：保留图表数值出处与隐藏页标记](https://codex.modelsp.com/cases/pptx-source-evidence-lab)：固定 MarkItDown 0.1.9，结合两份合成 PPTX 的实际 CLI 输出与三组来源材料，解释类别错配、重复标签和隐藏页；附有限标准库提取工具、CSV/JSON 与引用记录。来源层重建已验证，PowerPoint 视觉与 Agent 报告未测试。
 
