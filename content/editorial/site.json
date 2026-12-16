@@ -18,7 +18,7 @@
     "href": "/cases/mail-pagination-replay-lab",
     "eyebrow": "本期深读 / 邮件自动化",
     "title": "邮件 Agent 漏了最早的一封，重启能找回吗？",
-    "description": "同样的 251 封信，第二页请求失败后，一组重启就补齐了，另一组却漏了第一封。差别在哪？",
+    "description": "第二页连续抛出异常，重启后分两轮收齐 251 封信。换成连续返回 503，为什么漏掉了最早的一封？",
     "scope": "源码研究 · 本地对照",
     "action": "跟着第一封信走两轮",
     "diagram": {
