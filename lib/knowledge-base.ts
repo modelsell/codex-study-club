@@ -1,5 +1,6 @@
 import "server-only";
 
+import editorial from "@/content/editorial/site.json";
 import { cases, knowledge, startArticles, themes, tutorials, updates, type SourceLink } from "@/lib/content";
 
 export type KnowledgeKind = "assistant" | "start" | "case" | "theme" | "tutorial" | "community-update";
@@ -172,6 +173,10 @@ export const knowledgeBase: KnowledgeEntry[] = [
 
 const commandsByEntry = new Map(knowledgeBase.map((entry) => [entry.id, documentedCommands(entry.content)]));
 
+const toolkitTitles = editorial.toolkits
+  .map(({ title, source }) => ({ title: normalize(title), source }))
+  .filter((pack) => pack.title.length >= 2);
+
 // Preserve exact documented snake_case names independently of prose formatting.
 // plainText removes Markdown underscores, which would lose names such as use_snapshot.
 const identifiersByEntry = new Map(knowledgeBase.map((entry) => {
@@ -200,6 +205,12 @@ function scoreEntry(entry: KnowledgeEntry, question: string, tokens: string[], c
   for (const term of entry.terms) {
     const normalizedTerm = normalize(term);
     if (normalizedTerm.length >= 2 && normalizedQuestion.includes(normalizedTerm)) score += 18;
+  }
+
+  // A full toolkit title identifies its guide. Give dedicated answers that cite
+  // the same guide the same boost so their relative ranking stays intact.
+  if (toolkitTitles.some((pack) => pack.source === entry.href && normalizedQuestion.includes(pack.title))) {
+    score += 36;
   }
 
   for (const token of tokens) {

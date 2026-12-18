@@ -5,10 +5,11 @@ import { compileFunction } from "node:vm";
 import ts from "typescript";
 
 const content = JSON.parse(fs.readFileSync(new URL("../../lib/generated-content.json", import.meta.url), "utf8"));
+const editorial = JSON.parse(fs.readFileSync(new URL("../../content/editorial/site.json", import.meta.url), "utf8"));
 const source = fs.readFileSync(new URL("../../lib/knowledge-base.ts", import.meta.url), "utf8");
 
-// Run the production retrieval code against the committed content snapshot without
-// booting Next.js. Only its content import and server-only marker need an adapter.
+// Run production retrieval against the committed content and editorial indexes
+// without booting Next.js.
 function loadKnowledgeBase(code, snapshot = content) {
   const { outputText } = ts.transpileModule(code, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -17,6 +18,7 @@ function loadKnowledgeBase(code, snapshot = content) {
   compileFunction(outputText, ["require", "exports"])((specifier) => {
     if (specifier === "server-only") return {};
     if (specifier === "@/lib/content") return snapshot;
+    if (specifier === "@/content/editorial/site.json") return { default: editorial };
     throw new Error(`Unexpected test dependency: ${specifier}`);
   }, exports);
   return exports;
@@ -24,12 +26,30 @@ function loadKnowledgeBase(code, snapshot = content) {
 
 const { knowledgeBase, searchKnowledgeBase, sourcesForMatches, knowledgeContext, localKnowledgeAnswer } = loadKnowledgeBase(source);
 
+test("complete toolkit titles lead to their guides and retain dedicated answers", () => {
+  for (const { title, source } of editorial.toolkits) {
+    for (const question of [title, `${title}怎么下载`, `请问${title}在哪里`, `工具包里的“${title}”`]) {
+      const matches = searchKnowledgeBase(question);
+      assert.equal(matches[0]?.entry.href, source, question);
+      assert.equal(sourcesForMatches(matches)[0]?.href, source, question);
+    }
+  }
+  for (const [id, assistant] of [
+    ["mail-pagination", "assistant:mail-pagination"],
+    ["approval-replay", "assistant:pydantic-ai-approval-recovery"],
+    ["browser-download-delivery", "assistant:browser-use-download-delivery"],
+  ]) {
+    const { title } = editorial.toolkits.find((pack) => pack.id === id);
+    assert.equal(searchKnowledgeBase(title)[0]?.entry.id, assistant, title);
+  }
+});
+
 test("mail pagination points to the replay lab and keeps offline audits distinct", () => {
   const lab = "/cases/mail-pagination-replay-lab";
-  for (const question of ["Gmail 翻页失败", "邮件 503 重启", "behind_cursor", "mail-page-replay.mjs"]) {
+  for (const question of ["Gmail 翻页失败", "邮件503", "邮件 503 重启", "behind_cursor", "mail-page-replay.mjs"]) {
     assert.equal(searchKnowledgeBase(question)[0]?.entry.href, lab, question);
   }
-  for (const question of ["Gmail 翻页失败", "邮件翻页失败", "Gmail 分页失败"]) {
+  for (const question of ["Gmail 翻页失败", "Gmail翻页失败", "邮件翻页失败", "Gmail 分页失败", "Gmail分页失败"]) {
     const sources = sourcesForMatches(searchKnowledgeBase(question));
     assert.equal(sources[0]?.href, lab, question);
     assert.ok(sources.every(({ href }) =>
@@ -96,10 +116,12 @@ test("approval replay questions and report keys find the lab and its retry bound
   const href = "/cases/pydantic-ai-approval-replay-lab";
   for (const question of [
     "同意一次为什么登记两次", "Pydantic AI 执行回执", "guarded_crash_after_commit_replay",
+    "PydanticAI 重复写入", "Pydantic AI 重复写入",
     "saved_receipts", "pydantic-approval-replay-lab.py", "pydantic-approval-replay-requirements.txt",
   ]) {
     const matches = searchKnowledgeBase(question);
     assert.ok(sourcesForMatches(matches.slice(0, 1)).some((source) => source.href === href), question);
+    if (question.includes("重复写入")) assert.ok(matches.every((match) => match.entry.href === href), question);
     const answer = localKnowledgeAnswer(matches);
     assert.match(answer, /2\.81\.0/, question);
     assert.match(answer, /暂停.*重发/, question);

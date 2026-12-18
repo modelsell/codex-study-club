@@ -3,7 +3,7 @@ import { CaseLibrary } from "@/components/case-library";
 import styles from "@/components/case-library.module.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { cases } from "@/lib/content";
+import { cases, knowledge } from "@/lib/content";
 import { readings, toolkitsFor } from "@/lib/editorial";
 
 export const metadata: Metadata = {
@@ -17,7 +17,10 @@ export default function CasesPage() {
     slug: item.slug,
     kind: readings.find((reading) => reading.href === `/cases/${item.slug}`)?.kind || "方法指南",
     evidence: readings.find((reading) => reading.href === `/cases/${item.slug}`)?.scope,
-    toolkitTerms: [
+    relatedTerms: [
+      // Secondary references often cover a different task, such as auditing
+      // an existing list rather than fetching the next page of mail.
+      ...knowledge.filter((entry) => entry.sources[0]?.href === `/cases/${item.slug}`).flatMap((entry) => entry.terms),
       ...toolkitsFor(`/cases/${item.slug}`).map((pack) => pack.title),
       ...(item.templateLinks ?? []).map((href) => href.split("/").pop()),
     ].join(" "),

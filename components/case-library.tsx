@@ -33,7 +33,7 @@ function normalizeSearch(value: string) {
   return lower.replace(/[，,？?！!：:]/g, "").trim() || lower.trim();
 }
 
-type SearchItem = CaseListItem & { toolkitTerms: string };
+type SearchItem = CaseListItem & { relatedTerms: string };
 
 export function CaseLibrary({ items }: { items: SearchItem[] }) {
   const [query, setQuery] = useState("");
@@ -43,7 +43,7 @@ export function CaseLibrary({ items }: { items: SearchItem[] }) {
   const searchIndex = useMemo(
     () => items.map((item) => ({
       item,
-      text: normalizeSearch([item.title, item.summary, item.surface, item.level, item.slug, item.kind, item.evidence, item.toolkitTerms, getCaseCategoryLabel(item.category)]
+      text: normalizeSearch([item.title, item.summary, item.surface, item.level, item.slug, item.kind, item.evidence, item.relatedTerms, getCaseCategoryLabel(item.category)]
         .filter(Boolean)
         .join(" ")),
     })),

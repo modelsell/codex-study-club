@@ -77,37 +77,24 @@ function localStream(answer: string, sources: Source[]) {
   });
 }
 
-function extractStreamDelta(payload: unknown) {
-  if (!payload || typeof payload !== "object") return "";
-  const event = payload as {
-    type?: string;
-    delta?: string;
-    choices?: Array<{ delta?: { content?: string } }>;
-  };
-  if (event.type === "response.output_text.delta" && typeof event.delta === "string") {
-    return event.delta;
-  }
-  return event.choices?.[0]?.delta?.content || "";
-}
+type UpstreamEvent = {
+  type?: string;
+  delta?: string;
+  response?: { status?: string };
+  choices?: Array<{ delta?: { content?: string }; finish_reason?: string | null }>;
+  error?: unknown;
+};
 
-function completedResponseText(payload: unknown) {
-  if (!payload || typeof payload !== "object") return "";
-  const event = payload as { type?: string; response?: unknown };
-  return event.type === "response.completed" ? extractResponseText(event.response) : "";
-}
-
-function parseStreamPayload(block: string) {
+function parseStreamPayload(block: string): UpstreamEvent | "[DONE]" | null {
   const dataLines = block
     .split(/\r?\n/)
     .filter((line) => line.startsWith("data:"))
     .map((line) => line.slice(5).trimStart());
   const data = dataLines.length ? dataLines.join("\n") : block.trim();
-  if (!data || data === "[DONE]") return null;
-  try {
-    return JSON.parse(data) as unknown;
-  } catch {
-    return null;
-  }
+  if (!data || (!dataLines.length && !data.startsWith("{"))) return null;
+  if (data === "[DONE]") return data;
+  // Malformed event data may hide a missing part of the answer.
+  return JSON.parse(data);
 }
 
 function openAIStream(upstream: ReadableStream<Uint8Array>, fallback: string, sources: Source[]) {
@@ -120,24 +107,47 @@ function openAIStream(upstream: ReadableStream<Uint8Array>, fallback: string, so
       const decoder = new TextDecoder();
       let buffer = "";
       let emittedText = false;
+      let completed = false;
+      let chatStream = false;
 
       const enqueue = (event: object) => {
         if (!cancelled) controller.enqueue(streamEvent(event));
       };
-      const emitPayload = (payload: unknown) => {
-        const delta = extractStreamDelta(payload);
-        if (delta) {
-          emittedText = true;
-          enqueue({ type: "delta", delta });
+      const emitPayload = (event: ReturnType<typeof parseStreamPayload>) => {
+        if (!event) return;
+        if (event === "[DONE]") {
+          // Only the Chat Completions compatibility format uses this sentinel.
+          completed = chatStream;
           return;
         }
-
-        const completedText = completedResponseText(payload);
-        if (!emittedText && completedText) {
+        if (
+          event.type === "response.failed" || event.type === "response.incomplete" ||
+          event.type === "error" || event.error
+        ) {
+          throw new Error("upstream_error");
+        }
+        const choice = event.choices?.[0];
+        const delta = event.type === "response.output_text.delta" ? event.delta : choice?.delta?.content;
+        if (typeof delta === "string" && delta) {
           emittedText = true;
-          for (const completedDelta of textChunks(completedText)) {
-            enqueue({ type: "delta", delta: completedDelta });
+          enqueue({ type: "delta", delta });
+        }
+
+        if (event.type === "response.completed") {
+          if (event.response?.status && event.response.status !== "completed") {
+            throw new Error("upstream_error");
           }
+          if (!emittedText) {
+            const text = extractResponseText(event.response);
+            for (const chunk of textChunks(text)) enqueue({ type: "delta", delta: chunk });
+            emittedText = Boolean(text);
+          }
+          completed = true;
+        } else if (choice) {
+          chatStream = true;
+          const reason = choice.finish_reason;
+          if (reason && reason !== "stop") throw new Error("unfinished_chat");
+          completed = reason === "stop";
         }
       };
       const consumeBuffer = (flush = false) => {
@@ -146,6 +156,7 @@ function openAIStream(upstream: ReadableStream<Uint8Array>, fallback: string, so
           const block = buffer.slice(0, separator.index);
           buffer = buffer.slice(separator.index + separator[0].length);
           emitPayload(parseStreamPayload(block));
+          if (completed) return;
           separator = buffer.match(/\r?\n\r?\n/);
         }
         if (flush && buffer.trim()) {
@@ -157,30 +168,30 @@ function openAIStream(upstream: ReadableStream<Uint8Array>, fallback: string, so
       enqueue({ type: "sources", sources });
 
       try {
-        while (!cancelled) {
+        while (!cancelled && !completed) {
           const { done, value } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
           consumeBuffer();
         }
-        buffer += decoder.decode();
-        consumeBuffer(true);
-
-        if (!emittedText && !cancelled) {
-          for (const delta of textChunks(fallback)) enqueue({ type: "delta", delta });
+        if (!completed) {
+          buffer += decoder.decode();
+          consumeBuffer(true);
         }
-        enqueue({ type: "done" });
-        if (!cancelled) controller.close();
       } catch {
-        if (cancelled) return;
-        if (!emittedText) {
-          for (const delta of textChunks(fallback)) enqueue({ type: "delta", delta });
-        } else {
-          enqueue({ type: "error", message: "回答传输中断，请重试。" });
-        }
-        enqueue({ type: "done" });
-        controller.close();
+        completed = false;
       }
+      if (cancelled) return;
+      void reader.cancel().catch(() => {});
+      if (!emittedText) {
+        for (const delta of textChunks(fallback)) enqueue({ type: "delta", delta });
+      }
+      // An orderly EOF can also be a truncated stream. Never join a partial
+      // model answer to the local fallback, or mark it as complete.
+      enqueue(emittedText && !completed
+        ? { type: "error", message: "回答未完成，请重试。" }
+        : { type: "done" });
+      controller.close();
     },
     async cancel() {
       cancelled = true;

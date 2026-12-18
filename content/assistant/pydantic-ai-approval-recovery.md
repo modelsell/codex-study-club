@@ -2,6 +2,9 @@
 title: "Pydantic AI 审批恢复与执行回执"
 terms:
   - "Pydantic AI"
+  - "PydanticAI"
+  - "Pydantic AI 重复写入"
+  - "PydanticAI 重复写入"
   - "pydantic-ai-slim"
   - "DeferredToolResults"
   - "DeferredToolRequests"

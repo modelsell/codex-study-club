@@ -8,6 +8,7 @@ type Message = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  failed?: boolean;
   sources?: { label: string; href: string }[];
 };
 
@@ -58,7 +59,10 @@ export function ChatAssistant() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: nextMessages.slice(-8).map(({ role, content }) => ({ role, content })),
+          messages: nextMessages
+            .filter((message) => !message.failed)
+            .slice(-8)
+            .map(({ role, content }) => ({ role, content })),
         }),
         signal: controller.signal,
       });
@@ -75,35 +79,36 @@ export function ChatAssistant() {
       const decoder = new TextDecoder();
       let buffer = "";
       let receivedText = false;
+      let receivedDone = false;
 
       const consumeLine = (line: string) => {
         if (!line.trim()) return;
         const event = JSON.parse(line) as StreamEvent;
-        if (event.type === "sources") {
+        if (event.type === "error") throw new Error("stream_interrupted");
+        if (event.type === "done") {
+          receivedDone = true;
+        } else if (event.type === "sources") {
           updateAssistant((message) => ({ ...message, sources: event.sources }));
         } else if (event.type === "delta") {
           receivedText = receivedText || Boolean(event.delta);
           updateAssistant((message) => ({ ...message, content: message.content + event.delta }));
-        } else if (event.type === "error") {
-          const errorMessage = event.message || "回答传输中断，请重试。";
-          updateAssistant((message) => ({
-            ...message,
-            content: `${message.content}${message.content ? "\n\n" : ""}${errorMessage}`,
-          }));
         }
       };
 
-      while (true) {
+      while (!receivedDone) {
         const { done, value } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() || "";
-        for (const line of lines) consumeLine(line);
+        for (const line of lines) {
+          consumeLine(line);
+          if (receivedDone) break;
+        }
       }
-      buffer += decoder.decode();
-      if (buffer) consumeLine(buffer);
+      if (!receivedDone) consumeLine(buffer + decoder.decode());
       if (!receivedText) throw new Error("empty_response");
+      if (!receivedDone) throw new Error("stream_interrupted");
     } catch (error) {
       if (!controller.signal.aborted) {
         trackAnalyticsEvent("assistant_response_error", {
@@ -111,16 +116,13 @@ export function ChatAssistant() {
         });
         setMessages((current) =>
           current.map((message) =>
-            message.id === assistantId && !message.content
-              ? {
-                  ...message,
-                  content: "刚才没有成功连接学习助手。你可以稍后重试，或先浏览实战案例。",
-                }
-              : message,
+            message.id === assistantId ? { ...message, failed: true } : message,
           ),
         );
       }
     } finally {
+      // A terminal event can arrive before the connection closes.
+      controller.abort();
       if (requestRef.current === controller) {
         requestRef.current = null;
         setLoading(false);
@@ -170,8 +172,13 @@ export function ChatAssistant() {
                 {message.role === "assistant" ? <Sparkles size={15} /> : null}
                 {message.role === "assistant" ? "Codex Study Club" : "你"}
               </div>
+              {message.failed ? (
+                <p role="alert">
+                  <strong>{message.content ? "回答未完成，以下仅为已收到的片段。请重新提问。" : "未收到回答，请稍后重试。"}</strong>
+                </p>
+              ) : null}
               {message.content ? <p>{message.content}</p> : null}
-              {message.role === "assistant" && !message.content && loading ? (
+              {message.role === "assistant" && !message.failed && !message.content && loading ? (
                 <div className="thinking-dots" aria-label="正在整理答案">
                   <span />
                   <span />

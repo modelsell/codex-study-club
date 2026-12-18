@@ -19,7 +19,7 @@
     "check:content": "node scripts/generate-content-data.mjs --check && node scripts/check-editorial.mjs",
     "test:content": "node --test scripts/tests/content-check.test.mjs",
     "test:analytics": "node --experimental-strip-types --test scripts/tests/analytics-queue.test.mjs",
-    "test:knowledge": "node --test scripts/tests/knowledge-base.test.mjs",
+    "test:knowledge": "node --test scripts/tests/knowledge-base.test.mjs scripts/tests/chat-stream.test.mjs",
     "audit:security": "npm audit --audit-level=high"
   },
   "dependencies": {
