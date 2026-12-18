@@ -1,6 +1,6 @@
 # 持续选题池
 
-维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-17（Asia/Shanghai）。
+维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-18（Asia/Shanghai）。
 
 11-30 09:04 轮：T15 11-23 原七日回看完成。Browser Use 官方 1.0.9 最新 Release 内容（proxy rotation / Claude prompt caching）不涉及本文 1.0.8 下载对照；#6479/#6447 与 #6481/#6448/#6505 均未关闭/合并，无须更改固定稿。无新增独立读者任务产物，保留原文、首发日与 12-23 三十日窗口；详见[当日复盘](reviews/2026-11-30.md)。
 
@@ -18,6 +18,8 @@
 - 每次调整同步本文件、BACKLOG 和当日复盘。证据台账留在这里，BACKLOG 只保留当前排序，避免多个完整选题清单互相漂移。
 
 ## 当前选题状态
+
+12-18 [本站修复](reviews/2026-12-18.md)让读者能识别未完成的回答，并按工具组名和任务找到原文。[邮件分页补查](#12-18-邮件分页补查)没有补足新版运行或真实邮箱的证据，保留固定实验。
 
 12-17 [晚间复核](reviews/2026-12-17.md#晚间独立核验)。T23 两条原帖未见新回复，2.82.0 仍保留重放警示，暂不换版。本站旧改版 PR 的分页预览与 T25 邮件采集无关，剔除该线索。
 
@@ -533,6 +535,12 @@
 - 选入依据为已有可控的正常、错误响应、异常、页数上限与重启对照，可独立核验到每个 ID。[实验和编辑复核](reviews/2026-12-16.md#选题与编辑复核)限定为 Node.js 24.22.3、共享连接分支、合成输入与本机服务。真实邮件、客户端和业务回执待证。[#1432](https://github.com/anthropics/claude-ai-mcp/issues/1432)（12-15）是工具缺失，[#36681](https://github.com/n8n-io/n8n/issues/36681)（08-20）是 IMAP UID 状态，均不计作 Gmail 翻页线索。未另计 X 或 Reddit 讨论。
 
 12-23 / 2027-01-15 分别回看首次发布后七日、三十日。按组名、匿名 ID、每轮起点和预览回读判断能否复现，维护下载单列。T21 原窗口已于 12-12 结束。
+
+### 12-18 邮件分页补查
+
+12-18 核对，以下原日期按 UTC。维护邮件分类的人需要知道重启后能否找回最早一封、哪一轮收齐。沿用[原实验](#t25-邮件分页与重启)按 ID 对照每轮查询、登记和预览。11-25 的 [#357](https://github.com/moldovancsaba/salesleadgenerator/issues/357)、12-03 的 [#1389](https://github.com/anthropics/claude-ai-mcp/issues/1389)和三条回复未变。[Gmail 列表](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list)与[同步文档](https://developers.google.com/workspace/gmail/api/guides/sync)分别描述续页令牌与历史同步，初发日未知。
+
+12-17 的 [2.4.421 提交](https://github.com/moldovancsaba/salesleadgenerator/commit/b9d7008429bafff41b13a78aaa65748183895b16)中，采集和 HTTP 重试两份源码与已测 2.4.412 逐字节一致。未运行新版。12-17 的 [#378](https://github.com/moldovancsaba/salesleadgenerator/issues/378) 和 [#380](https://github.com/moldovancsaba/salesleadgenerator/issues/380) 属同一 webhook 归属问题。[#988 的回复](https://github.com/anthropics/claude-ai-mcp/issues/988#issuecomment-7821005189)（原帖 09-05）与 [#1346 的回复](https://github.com/anthropics/claude-ai-mcp/issues/1346#issuecomment-7816163547)（原帖 11-22）均在 12-17，涉及权限或过滤。均未补足分页请求与重启游标对照，不另计同题需求。保留 2.4.390、2.4.391、2.4.412 三版 17 组本地结果与 12-16 核对日，不推断连接器的实际行为。
 
 ## T21：邮件 Agent 的处理覆盖率与只读对账
 
