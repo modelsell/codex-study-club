@@ -542,6 +542,8 @@
 
 12-17 的 [2.4.421 提交](https://github.com/moldovancsaba/salesleadgenerator/commit/b9d7008429bafff41b13a78aaa65748183895b16)中，采集和 HTTP 重试两份源码与已测 2.4.412 逐字节一致。未运行新版。12-17 的 [#378](https://github.com/moldovancsaba/salesleadgenerator/issues/378) 和 [#380](https://github.com/moldovancsaba/salesleadgenerator/issues/380) 属同一 webhook 归属问题。[#988 的回复](https://github.com/anthropics/claude-ai-mcp/issues/988#issuecomment-7821005189)（原帖 09-05）与 [#1346 的回复](https://github.com/anthropics/claude-ai-mcp/issues/1346#issuecomment-7816163547)（原帖 11-22）均在 12-17，涉及权限或过滤。均未补足分页请求与重启游标对照，不另计同题需求。保留 2.4.390、2.4.391、2.4.412 三版 17 组本地结果与 12-16 核对日，不推断连接器的实际行为。
 
+[晚间复核](reviews/2026-12-18.md#晚间独立核验)重读两帖、三条回复和 Gmail 两份文档，正文未变。三版共六份源码与脚本记录的摘要一致。2.4.421 仍只做静态比较。以 Gmail 检索 n8n 仓库自 12-16 起有更新的记录，早间 32 条，晚间 34 条。新增命中的 [#48128](https://github.com/n8n-io/n8n/pull/48128)（12-18）讨论如何识别可自动化的工作，[#44487](https://github.com/n8n-io/n8n/pull/44487)（11-19）涉及原型保护。两项均未提供跨页漏采与重启记录，不增加需求计数。
+
 ## T21：邮件 Agent 的处理覆盖率与只读对账
 
 ### 12-15 邮件采集扩展
