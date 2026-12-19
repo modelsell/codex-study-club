@@ -1,8 +1,8 @@
-"""Three Browser Use 1.0.8 integration comparisons.
+"""Three Browser Use 1.0.12 integration comparisons.
 
 Real fresh-local browser, REPL worker and loopback HTTP downloads; model responses,
 success declarations and repair choice are scripted. Tested on macOS arm64, Python
-3.12.14. No model/provider quality claim, Windows result, Cloud or user-profile test.
+3.12.16. No model/provider quality claim, Windows result, Cloud or user-profile test.
 Run in a fresh virtual environment with the companion fixed requirements.
 """
 import os, sys, json, hashlib, tempfile, threading, time, asyncio, csv, io, urllib.parse, importlib.metadata
@@ -11,9 +11,17 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from datetime import datetime, timezone
 
 
+if not __debug__:
+ raise RuntimeError('Do not disable assertions for this experiment.')
+REQUIRED={'browser-use':'1.0.12','browser-harness':'0.1.16','pillow':'13.0.0','pydantic-ai-slim':'2.66.0','pydantic':'2.14.3'}
+VERSIONS={name:importlib.metadata.version(name) for name in REQUIRED}
+if VERSIONS!=REQUIRED:
+ raise RuntimeError('Install the matching requirements in a fresh virtual environment before running.')
+
+
 def launch_isolated():
  import argparse, subprocess, importlib.metadata
- parser=argparse.ArgumentParser(description='Browser Use 1.0.8: real local downloads with scripted model calls; no provider or Cloud browser.')
+ parser=argparse.ArgumentParser(description='Browser Use 1.0.12: real local downloads with scripted model calls; no provider or Cloud browser.')
  parser.add_argument('--output',type=Path,default=Path('browser-download-results.json'))
  parser.add_argument('--browser-executable',help='Optional installed Chrome/Chromium/Edge executable; no installation is performed.')
  args=parser.parse_args()
@@ -73,8 +81,6 @@ if __name__=='__main__' and '--worker' not in sys.argv:
  raise SystemExit(0)
 
 ROOT=Path(os.environ['CSC_LAB_ROOT']); OUT=Path(os.environ['CSC_LAB_OUT'])
-VERSIONS={n:importlib.metadata.version(n) for n in ['browser-use','browser-harness','pydantic-ai-slim','pydantic']}
-assert VERSIONS['browser-use']=='1.0.8'
 from browser_use import Agent, Browser
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.messages import ModelResponse, ToolCallPart
@@ -195,7 +201,18 @@ print(json.dumps({'stable_name':stable.name,'original':source.name,'sha256':curr
   (OUT/(case+'.json')).write_text(json.dumps(record,ensure_ascii=False,indent=2,default=str))
   assert result.status=='completed' and result.success is True,record
   assert matches==(case!='duplicate_old_answer'),record
-  assert len(result.downloads)==(2 if duplicate else 1),record
+  if case=='duplicate_old_answer':
+   assert final_rows==[{'task_id':'previous','total':'7'}] and hashlib.sha256(final_bytes).hexdigest()==HASH['old']
+  expected_files={'report.csv':HASH['old'],'report (1).csv':HASH['current']} if duplicate else {'report.csv':HASH['current']}
+  assert {entry['name']:entry['sha256'] for entry in manifest}==expected_files
+  assert record['result_downloads']==[str(Path('downloads')/name) for name in sorted(expected_files)]
+  routes=['/old','/current'] if duplicate else ['/current']
+  assert [r['route'] for r in record['http'] if r['route'] in ('/old','/current')]==routes
+  # Completion events can repeat. Count distinct transfers and verify each source.
+  events=[json.loads(line) for log in record['download_event_files'].values() for line in log.splitlines() if line.strip()]
+  starts={e['guid']:e['url'] for e in events if 'guid' in e and e.get('name')=='report.csv'}
+  completed={e['done'] for e in events if e.get('state')=='completed'}
+  assert sorted(starts.values())==sorted(BASE+route for route in routes) and completed==set(starts)
   assert len(steps)==len(response_calls),record
   if will_repair:assert any(x['tool']=='finish_from_repl' and 'do not exist' in x['content'] and 'report%20%281%29.csv' in x['content'] for x in retries),retries
   return record

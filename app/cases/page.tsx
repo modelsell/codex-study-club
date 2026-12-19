@@ -13,11 +13,14 @@ export const metadata: Metadata = {
 };
 
 export default function CasesPage() {
+  const readingsByPath = new Map(readings.map((reading) => [reading.href, reading]));
   const caseMetadata = [...cases].sort((a, b) => (b.checkedAt || "").localeCompare(a.checkedAt || "")).map((item) => ({
     slug: item.slug,
-    kind: readings.find((reading) => reading.href === `/cases/${item.slug}`)?.kind || "方法指南",
-    evidence: readings.find((reading) => reading.href === `/cases/${item.slug}`)?.scope,
+    kind: readingsByPath.get(`/cases/${item.slug}`)?.kind || "方法指南",
+    evidence: readingsByPath.get(`/cases/${item.slug}`)?.scope,
+    templateLinks: item.templateLinks,
     relatedTerms: [
+      readingsByPath.get(`/cases/${item.slug}`)?.title,
       // Secondary references often cover a different task, such as auditing
       // an existing list rather than fetching the next page of mail.
       ...knowledge.filter((entry) => entry.sources[0]?.href === `/cases/${item.slug}`).flatMap((entry) => entry.terms),

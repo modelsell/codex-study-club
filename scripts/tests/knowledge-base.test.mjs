@@ -7,10 +7,11 @@ import ts from "typescript";
 const content = JSON.parse(fs.readFileSync(new URL("../../lib/generated-content.json", import.meta.url), "utf8"));
 const editorial = JSON.parse(fs.readFileSync(new URL("../../content/editorial/site.json", import.meta.url), "utf8"));
 const source = fs.readFileSync(new URL("../../lib/knowledge-base.ts", import.meta.url), "utf8");
+const searchInput = loadSearchModule(fs.readFileSync(new URL("../../lib/search-input.ts", import.meta.url), "utf8"));
 
 // Run production retrieval against the committed content and editorial indexes
 // without booting Next.js.
-function loadKnowledgeBase(code, snapshot = content) {
+function loadSearchModule(code, snapshot = content) {
   const { outputText } = ts.transpileModule(code, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   });
@@ -18,13 +19,51 @@ function loadKnowledgeBase(code, snapshot = content) {
   compileFunction(outputText, ["require", "exports"])((specifier) => {
     if (specifier === "server-only") return {};
     if (specifier === "@/lib/content") return snapshot;
+    if (specifier === "@/lib/search-input") return searchInput;
     if (specifier === "@/content/editorial/site.json") return { default: editorial };
     throw new Error(`Unexpected test dependency: ${specifier}`);
   }, exports);
   return exports;
 }
 
-const { knowledgeBase, searchKnowledgeBase, sourcesForMatches, knowledgeContext, localKnowledgeAnswer } = loadKnowledgeBase(source);
+const { knowledgeBase, searchKnowledgeBase, sourcesForMatches, knowledgeContext, localKnowledgeAnswer } = loadSearchModule(source);
+
+test("reading card titles and copied case links lead back to the published articles", () => {
+  for (const { title, href } of editorial.articles) {
+    for (const question of [title, title.replace(/[，？]/g, ""), `《${title.replaceAll("，", ",").replaceAll("？", "?")}》`]) {
+      assert.equal(sourcesForMatches(searchKnowledgeBase(question))[0]?.href, href, question);
+    }
+  }
+  for (const { slug } of content.cases) {
+    const href = `/cases/${slug}`;
+    for (const question of [href, `https://codex.modelsp.com${href}?from=share#top`, `“https://codex.modelsp.com${href}/”`]) {
+      assert.equal(sourcesForMatches(searchKnowledgeBase(question))[0]?.href, href, question);
+    }
+  }
+});
+
+test("a filename can end a sentence, while a different extension or path is not the same download", () => {
+  for (const { files, source } of editorial.toolkits) {
+    for (const { href } of files) {
+      const name = href.split("/").at(-1);
+      for (const question of [`${name}.`, `${href}.`, `https://codex.modelsp.com${href}。`, `https://codex.modelsp.com${href}?from=share`]) {
+        assert.ok(sourcesForMatches(searchKnowledgeBase(question)).some((item) => item.href === source), question);
+      }
+      assert.deepEqual(searchKnowledgeBase(`${name}.bak`).map(({ entry }) => entry.id), [], name);
+    }
+  }
+  for (const link of [
+    "/cases/reusable-review-skill.bak", "/templates/SKILL.md", "/templates/pptx-source-evidence-lab.zip.bak",
+    "//example.com/templates/agent-instructions-audit.py", "https://example.com/cases/reusable-review-skill",
+    "https://codex.modelsp.com.example.com/templates/mail-page-replay.mjs",
+    "https://codex.modelsp.com/templates/mail-page-replay.mjs.bak。",
+    "“https://example.com/files/mail-page-replay.mjs”",
+    "https://example.com/?f=/templates/mail-page-replay.mjs",
+    "https://codex.modelsp.com/files/mail-page-replay.mjs",
+  ]) {
+    assert.deepEqual(searchKnowledgeBase(link).map(({ entry }) => entry.id), [], link);
+  }
+});
 
 test("complete toolkit titles lead to their guides and retain dedicated answers", () => {
   for (const { title, source } of editorial.toolkits) {
@@ -75,7 +114,7 @@ test("downloadable template filenames find their guide without accepting extensi
     cases: [{ ...content.cases[0], slug: "artifact-link-fixture", title: "文件说明", summary: "下载指南",
       markdown: '[说明](/templates/linked-checker.py) <a href="/templates/linked-input.json">输入</a>\n```sh\npython3 private-code.py\n[示意](/templates/fenced-checker.py)\n```\n`[示意](/templates/inline-checker.py)`\n[外部](https://example.com/templates/external-checker.py)' }],
   };
-  const isolated = loadKnowledgeBase(source, fixture);
+  const isolated = loadSearchModule(source, fixture);
   for (const name of ["linked-checker.py", "linked-input.json"]) {
     assert.equal(isolated.searchKnowledgeBase(name)[0]?.entry.href, "/cases/artifact-link-fixture");
   }
@@ -296,7 +335,7 @@ test("command quotations in a case do not displace the teaching chapters", () =>
       ].join("\n\n"),
     }],
   };
-  const retrieval = loadKnowledgeBase(source, snapshot);
+  const retrieval = loadSearchModule(source, snapshot);
   for (const question of ["codex --version", "codex login status", "codex resume"]) {
     const matches = retrieval.searchKnowledgeBase(question);
     assert.equal(matches[0]?.entry.kind, "start", `A quoted query displaced its chapter: ${question}`);

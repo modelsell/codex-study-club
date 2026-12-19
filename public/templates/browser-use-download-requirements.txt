@@ -1,11 +1,11 @@
-# Fixed environment verified on macOS arm64, Python 3.12.14; other platforms not tested.
+# Fixed environment verified on macOS arm64, Python 3.12.16; other platforms not tested.
 PyJWT==2.15.1
 annotated-types==0.8.0
 anthropic==2.12.0
 anyio==4.16.0
 attrs==26.1.0
-browser-harness==0.1.13
-browser-use==1.0.8
+browser-harness==0.1.16
+browser-use==1.0.12
 cdp-use==1.4.5
 certifi==2026.11.20
 cffi==2.1.1
@@ -33,7 +33,7 @@ mcp-types==2.3.0
 mcp==2.3.0
 openai==3.57.0
 opentelemetry-api==1.45.2
-pillow==12.3.0
+pillow==13.0.0
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
 pycparser==3.12

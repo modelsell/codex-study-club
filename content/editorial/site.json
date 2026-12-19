@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-16",
+  "checkedAt": "2026-12-19",
   "identity": {
     "name": "Agent 实践室",
     "parent": "CODEX STUDY CLUB",
@@ -293,8 +293,8 @@
       "id": "browser-download-delivery",
       "title": "浏览器下载与文件交付",
       "category": "复现实验",
-      "description": "下载已知 CSV，保留同名旧文件误交付和编码链接拒绝，再核最终链接、内容与稳定副本。",
-      "environment": "macOS arm64 / Python 3.12 · Browser Use 1.0.8 · 本地浏览器、合成模型、回环 HTTP",
+      "description": "请同时更新脚本和依赖表。用两份同名 CSV 对照旧稿误交、编码链接被拒和稳定副本回读。",
+      "environment": "macOS arm64 / Python 3.12 · Browser Use 1.0.12 · Pillow 13.0.0 · 本地 Chrome、合成模型、回环 HTTP",
       "source": "/cases/browser-use-download-delivery-lab",
       "files": [
         {

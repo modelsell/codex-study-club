@@ -2,6 +2,7 @@ import "server-only";
 
 import editorial from "@/content/editorial/site.json";
 import { cases, knowledge, startArticles, themes, tutorials, updates, type SourceLink } from "@/lib/content";
+import { copiedResourcePath, normalizeSearch } from "@/lib/search-input";
 
 export type KnowledgeKind = "assistant" | "start" | "case" | "theme" | "tutorial" | "community-update";
 
@@ -173,8 +174,11 @@ export const knowledgeBase: KnowledgeEntry[] = [
 
 const commandsByEntry = new Map(knowledgeBase.map((entry) => [entry.id, documentedCommands(entry.content)]));
 
-const toolkitTitles = editorial.toolkits
-  .map(({ title, source }) => ({ title: normalize(title), source }))
+const guideTitles = [
+  ...editorial.toolkits,
+  ...editorial.articles.map(({ title, href }) => ({ title, source: href })),
+]
+  .map(({ title, source }) => ({ title: normalizeSearch(title), source }))
   .filter((pack) => pack.title.length >= 2);
 
 // Preserve exact documented snake_case names independently of prose formatting.
@@ -188,15 +192,29 @@ const identifiersByEntry = new Map(knowledgeBase.map((entry) => {
 
 // A downloadable artifact name is an explicit lookup, like a documented command.
 // Only index actual local template links, not arbitrary file names inside code.
-const artifactNamesByEntry = new Map(knowledgeBase.map((entry) => {
+const artifactPathsByEntry = new Map(knowledgeBase.map((entry) => {
   const prose = entry.content.replace(/```[\s\S]*?```/g, " ").replace(/`[^`\n]*`/g, " ");
-  const names = [...prose.matchAll(/(?:\]\(|\bhref=["'])(\/templates\/[^)\s"'?#]+)/g)]
-    .map((match) => normalize(match[1].split("/").pop() || ""));
-  return [entry.id, new Set(names)] as const;
+  const paths = [...prose.matchAll(/(?:\]\(|\bhref=["'])(\/templates\/[^)\s"'?#]+)/g)].map((match) => match[1]);
+  return [entry.id, new Set(paths)] as const;
 }));
+const artifactNamesByEntry = new Map([...artifactPathsByEntry].map(([id, paths]) =>
+  [id, new Set([...paths].map((path) => normalize(path.split("/").pop() || "")))] as const
+));
+const artifactNames = [...new Set([...artifactNamesByEntry.values()].flatMap((names) => [...names]))];
 
-function scoreEntry(entry: KnowledgeEntry, question: string, tokens: string[], commands: string[][]) {
-  const normalizedQuestion = normalize(question);
+// A trailing period can end a sentence. A second extension changes the
+// filename, so don't let substring terms like "skill" or "n8n" match it.
+function cleanArtifactTokens(question: string) {
+  return normalize(question).replace(/[a-z0-9_.+-]+/g, (token) => {
+    if (!token.includes(".")) return token;
+    const name = token.replace(/\.$/, "");
+    if (artifactNames.includes(name)) return name;
+    if (artifactNames.some((file) => name.startsWith(`${file}.`))) return " ";
+    return token;
+  });
+}
+
+function scoreEntry(entry: KnowledgeEntry, normalizedQuestion: string, tokens: string[], commands: string[][], guides: Set<string>) {
   const title = normalize(entry.title);
   const summary = normalize(entry.summary);
   const content = normalize(plainText(entry.content));
@@ -207,11 +225,9 @@ function scoreEntry(entry: KnowledgeEntry, question: string, tokens: string[], c
     if (normalizedTerm.length >= 2 && normalizedQuestion.includes(normalizedTerm)) score += 18;
   }
 
-  // A full toolkit title identifies its guide. Give dedicated answers that cite
+  // A full card title identifies its guide. Give dedicated answers that cite
   // the same guide the same boost so their relative ranking stays intact.
-  if (toolkitTitles.some((pack) => pack.source === entry.href && normalizedQuestion.includes(pack.title))) {
-    score += 36;
-  }
+  if (guides.has(entry.href)) score += 36;
 
   for (const token of tokens) {
     if (title.includes(token)) score += 8;
@@ -241,10 +257,20 @@ function scoreEntry(entry: KnowledgeEntry, question: string, tokens: string[], c
 }
 
 export function searchKnowledgeBase(question: string, limit = 4): KnowledgeMatch[] {
-  const tokens = queryTokens(question);
+  const path = copiedResourcePath(question);
+  if (path !== undefined) {
+    return knowledgeBase
+      .filter((entry) => (entry.kind !== "assistant" && entry.href === path) || artifactPathsByEntry.get(entry.id)?.has(path))
+      .slice(0, limit)
+      .map((entry) => ({ entry, score: 36 }));
+  }
   const commands = questionCommands(question);
+  const text = cleanArtifactTokens(question);
+  const tokens = queryTokens(text);
+  const cardText = normalizeSearch(text);
+  const guides = new Set(guideTitles.filter(({ title }) => cardText.includes(title)).map(({ source }) => source));
   const ranked = knowledgeBase
-    .map((entry) => ({ entry, score: scoreEntry(entry, question, tokens, commands) }))
+    .map((entry) => ({ entry, score: scoreEntry(entry, text, tokens, commands, guides) }))
     .filter((match) => match.score > 0)
     .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title));
   const minimumScore = Math.max(6, (ranked[0]?.score || 0) * 0.25);

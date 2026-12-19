@@ -4,6 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { Search, X } from "lucide-react";
 import { CaseList, type CaseListItem } from "@/components/case-list";
 import { caseCategories, getCaseCategoryLabel } from "@/lib/case-categories";
+import { copiedResourcePath, normalizeSearch } from "@/lib/search-input";
 import styles from "./case-library.module.css";
 
 function subscribeToCategory(onChange: () => void) {
@@ -26,14 +27,7 @@ function readServerCategory() {
 
 const suggestedKeywords = ["OpenHands", "Claude Code", "CI", "续接"];
 
-// A question copied from a title may use a different keyboard or omit punctuation.
-// Preserve dots, dashes and underscores in version numbers, slugs and file names.
-function normalizeSearch(value: string) {
-  const lower = value.toLocaleLowerCase();
-  return lower.replace(/[，,？?！!：:]/g, "").trim() || lower.trim();
-}
-
-type SearchItem = CaseListItem & { relatedTerms: string };
+type SearchItem = CaseListItem & { relatedTerms: string; templateLinks?: string[] };
 
 export function CaseLibrary({ items }: { items: SearchItem[] }) {
   const [query, setQuery] = useState("");
@@ -49,9 +43,12 @@ export function CaseLibrary({ items }: { items: SearchItem[] }) {
     })),
     [items],
   );
-  const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
+  const path = copiedResourcePath(query);
+  const terms = normalizeSearch(query).replace(/(\.[a-z]+)\.$/, "$1").split(/\s+/).filter(Boolean);
   const matchingItems = searchIndex
-    .filter(({ text }) => terms.every((term) => text.includes(term)))
+    .filter(({ item, text }) => path === undefined
+      ? terms.every((term) => text.includes(term))
+      : path === `/cases/${item.slug}` || item.templateLinks?.includes(path))
     .map(({ item }) => item);
   const visibleItems = matchingItems.filter((item) => (activeCategory === "all-cases" || item.category === activeCategory) && (kind === "all" || (item.kind || "方法指南") === kind));
   const selectedCategory = caseCategories.find((category) => category.id === activeCategory);
@@ -73,7 +70,7 @@ export function CaseLibrary({ items }: { items: SearchItem[] }) {
             autoComplete="off"
             id="case-search"
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索任务、工具或配套文件名"
+            placeholder="搜索标题、工具、文件名或本站链接"
             type="search"
             value={query}
             aria-describedby="case-search-help"

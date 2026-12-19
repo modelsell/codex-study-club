@@ -1,16 +1,16 @@
 ---
 title: "Browser Use 下载交付实验：同名报表，答案指向哪一份？"
-description: "固定 Browser Use 1.0.8，以真实本地 Chrome、REPL 和合成模型做三组下载对照，检查旧文件误交付、编码链接被拒与稳定副本。附复现脚本和固定依赖；验证软件流程，不评价模型自主能力。"
+description: "固定 Browser Use 1.0.12，以真实本地 Chrome、REPL 和合成模型做三组下载对照，检查旧文件误交付、编码链接被拒与稳定副本。附复现脚本和固定依赖；验证软件流程，不评价模型自主能力。"
 level: "进阶"
-surface: "Browser Use 1.0.8 · macOS arm64"
-checkedAt: "2026-11-23"
+surface: "Browser Use 1.0.12 · macOS arm64"
+checkedAt: "2026-12-19"
 ---
 
 # Browser Use 下载交付实验：同名报表，答案指向哪一份？
 
 让 Agent 收集上期和当前报表，网站给出的两个附件都叫 `report.csv`。浏览器下载了两份文件，最终回答也给出一个可读链接，但点开以后，里面是上期数据。下载完成了，当前任务仍没有交付正确。
 
-本文面向用 Browser Use 下载报表、整理资料的人。我们固定 **Browser Use 1.0.8**，实际启动顶层 `Agent`、Python REPL worker 和本地无界面 Chrome，点击本地 HTTP 页面，走完下载、重复命名、最终回答和文件回读三组对照。**浏览器和 SDK 是真实执行；工具调用、`success=True`、故意选择旧文件及后续复制修正，都由 `FunctionModel` 脚本预设。** 这里验证软件怎样处理这些输入，不验证真实模型能否自主完成任务。
+本文面向用 Browser Use 下载报表、整理资料的人。我们固定 **Browser Use 1.0.12**，实际启动顶层 `Agent`、Python REPL worker 和本地无界面 Chrome，点击本地 HTTP 页面，走完下载、重复命名、最终回答和文件回读三组对照。**浏览器和 SDK 是真实执行；工具调用、`success=True`、故意选择旧文件及后续复制修正，都由 `FunctionModel` 脚本预设。** 这里验证软件怎样处理这些输入，不验证真实模型能否自主完成任务。
 
 三组中，SDK 最终都返回 `completed` 和 `success=True`，但故意交付旧文件的一组没有通过当前任务的内容验收。另一组已经找对当前文件，却因文件名的 URL 编码触发交付重试；预设的下一步保留原件、生成稳定副本，再由独立回读确认正确。读者可以带走完整复现包，以及把“文件存在”推进到“答案确实指向本任务文件”的验收方法。
 
@@ -45,7 +45,7 @@ previous,7
 
 下载链有几个不同的终点：页面收到点击，浏览器开始传输，文件完成命名，Agent 返回下载列表，最终答案指向文件，文件内容满足任务。少核对后面的环节，前面的成功仍可能留下错误交付。
 
-本文把源码固定在 **`753d629d76eb2b670f4cf467f3355bbe750f6845`**。实际安装的发行包来自官方 1.0.8 wheel；相关源码与该提交的原文件核对一致。沿这次任务，可以把机制串成下面一条路径：
+本次复验把 [1.0.12 源码](https://github.com/browser-use/browser-use/tree/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb)固定在 **`6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb`**。实际安装的发行包来自官方 1.0.12 wheel；相关源码与该提交的原文件核对一致。沿这次任务，可以把机制串成下面一条路径：
 
 ```text
 页面点击 → HTTP 附件 → CDP 下载事件与 GUID 文件
@@ -55,17 +55,17 @@ previous,7
 
 ### 1. 完成命名解决冲突，文件名不承担业务身份
 
-本地浏览器的 [`_send_downloads`](https://github.com/browser-use/browser-use/blob/753d629d76eb2b670f4cf467f3355bbe750f6845/browser_use/browser/browser.py#L757) 将 CDP 下载行为设为 `allowAndName`，并启用事件。文件先按下载 GUID 保存；worker 收到完成事件后，按建议文件名处理命名，相关路径在 [`CellStats.name_download`](https://github.com/browser-use/browser-use/blob/753d629d76eb2b670f4cf467f3355bbe750f6845/browser_use/repl/worker.py#L255)。
+本地浏览器的 [`_send_downloads`](https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/browser_use/browser/browser.py#L790) 将 CDP 下载行为设为 `allowAndName`，并启用事件。文件先按下载 GUID 保存；worker 收到完成事件后，按建议文件名处理命名，相关路径在 [`CellStats.name_download`](https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/browser_use/repl/worker.py#L260)。
 
-[`file_names` / `name_download`](https://github.com/browser-use/browser-use/blob/753d629d76eb2b670f4cf467f3355bbe750f6845/browser_use/utils.py#L172) 为同名文件依次尝试原名、` (1)`、` (2)` 等名称，避免覆盖。在本次重复名组里，上期文件成为 `report.csv`，后下载的当前文件成为 `report (1).csv`。这个后缀表达的是文件系统冲突的处理结果，不是“本任务的正确报表”标签。
+[`file_names` / `name_download`](https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/browser_use/utils.py#L172) 为同名文件依次尝试原名、` (1)`、` (2)` 等名称，避免覆盖。在本次重复名组里，上期文件成为 `report.csv`，后下载的当前文件成为 `report (1).csv`。这个后缀表达的是文件系统冲突的处理结果，不是“本任务的正确报表”标签。
 
 下载事件要按 GUID 关联开始、完成和建议文件名；同一 GUID 的完成记录也可能重复出现，不能把日志行数当成下载文件数。本实验保留了事件与最终字节的对应证据，但没有刻意制造 GUID 重命名竞态，不能据此宣布相关竞态已经修复。
 
 ### 2. 运行中的列表与结束后的列表，各有范围
 
-REPL 内的 `downloads()` 通过 [`Browser.list_downloads`](https://github.com/browser-use/browser-use/blob/753d629d76eb2b670f4cf467f3355bbe750f6845/browser_use/browser/browser.py#L1254) 获取已出现的文件名和大小。本地路径会排除 `.crdownload`；本实验在有限轮询后继续实际读取文件，任何等待超时或读回失败都会使对照失败，没有用一次固定休眠代替文件验收。
+REPL 内的 `downloads()` 通过 [`Browser.list_downloads`](https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/browser_use/browser/browser.py#L1360) 获取已出现的文件名和大小。本地路径会排除 `.crdownload`；本实验在有限轮询后继续实际读取文件，任何等待超时或读回失败都会使对照失败，没有用一次固定休眠代替文件验收。
 
-Agent 结束后的 `result.downloads` 则在 [`Agent._run`](https://github.com/browser-use/browser-use/blob/753d629d76eb2b670f4cf467f3355bbe750f6845/browser_use/agent/service.py#L606) 中，根据运行前后的 `workspace/downloads` 目录差收集并排序。它列出的是这次新增的下载路径，**按路径排序，不是下载时间顺序，也不表示哪个文件被最终答案选中。**
+Agent 结束后的 `result.downloads` 则在 [`Agent._run`](https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/browser_use/agent/service.py#L608) 中，根据运行前后的 `workspace/downloads` 目录差收集并排序。它列出的是这次新增的下载路径，**按路径排序，不是下载时间顺序，也不表示哪个文件被最终答案选中。**
 
 所以重复名组实际读到的顺序是：
 
@@ -76,9 +76,9 @@ downloads/report.csv       ← 上期内容
 
 不能把列表首项、末项或没有后缀的文件固定当成当前报表。应以本任务的内容条件、来源映射或预期哈希确认身份。
 
-### 3. 最终链接检查检查了什么
+### 3. 最终链接检查能发现哪些错误
 
-本例通过 `finish_from_repl` 交付 REPL 中的 `answer` 字符串。1.0.8 的 [`check_delivery`](https://github.com/browser-use/browser-use/blob/753d629d76eb2b670f4cf467f3355bbe750f6845/browser_use/agent/loop.py#L252) 提取部分 Markdown 链接和反引号文件引用，再检查路径是否存在。它没有比较报表的任务字段，也没有在该检查中将 URL 编码还原为文件名。
+本例通过 `finish_from_repl` 交付 REPL 中的 `answer` 字符串。1.0.12 的 [`check_delivery`](https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/browser_use/agent/loop.py#L256) 提取部分 Markdown 链接和反引号文件引用，再检查路径是否存在。它没有比较报表的任务字段，也没有在该检查中将 URL 编码还原为文件名。
 
 因此两个方向的问题都能出现：旧文件真实存在，检查可放行；正确文件叫 `report (1).csv`，答案写成 `report%20%281%29.csv`，字面路径不存在，又会触发一次修复。下载选对文件和最终答案能交付它，需要分别验证。
 
@@ -148,11 +148,22 @@ answer = "[current](current-report.csv)"
 
 ## 下载复现包，跑出同一份对照
 
+**如果你保存过 11 月的文件，请同时重新下载脚本和依赖表，在新虚拟环境中运行。** 旧版 [Browser Use 1.0.8](https://pypi.org/pypi/browser-use/1.0.8/json) 和 [browser-harness 0.1.13](https://pypi.org/pypi/browser-harness/0.1.13/json) 都要求 Pillow 12.3.0，单改 Pillow 会与这两项要求冲突。[Pillow 项目公告](https://github.com/python-pillow/Pillow/security/advisories/GHSA-xvh5-g6gv-559v)（2026-10-17）列出该版本受影响，修复版为 13.0.0。公告涉及 TIFF 编码，本实验只下载合成 CSV，没有测试图像处理。
+
+[Browser Use 1.0.10 发布说明](https://github.com/browser-use/browser-use/releases/tag/1.0.10)（11-30）已提到这次调整，但 12-19 核对时未在 PyPI 查到该版本。本页采用实际安装并跑完三组的 [1.0.12](https://pypi.org/pypi/browser-use/1.0.12/json) 与 [browser-harness 0.1.16](https://pypi.org/pypi/browser-harness/0.1.16/json)，两者都固定 Pillow 13.0.0。
+
 <a href="/templates/browser-use-download-delivery-lab.py" download="browser-use-download-delivery-lab.py">下载三组完整浏览器实验脚本</a>
 
 <a href="/templates/browser-use-download-requirements.txt" download="browser-use-download-requirements.txt">下载固定 Python 依赖</a>
 
-本轮环境为 **macOS arm64、Python 3.12.14、Chrome 157.0.8103.80**。核心依赖是 Browser Use **1.0.8**、browser-harness **0.1.13**、pydantic-ai-slim **2.66.0**、pydantic **2.14.3**；复现时使用下载的完整固定依赖文件。没有在 Windows、Linux、已有 Chrome 用户配置或 Cloud 中执行这三组。
+两轮实验都在 macOS arm64 上运行，使用 pydantic-ai-slim 2.66.0 和 pydantic 2.14.3。没有在 Windows、Linux、已有 Chrome 用户配置或 Cloud 中执行。
+
+| 本站实验 | Browser Use / Harness | Python / Chrome | 三组最终链接实际读到的总数 |
+| --- | --- | --- | --- |
+| 2026-11-23 首发，保留历史结果 | 1.0.8 / 0.1.13 | 3.12.14 / 157.0.8103.80 | 42、7、42 |
+| 2026-12-19 复验，当前下载 | 1.0.12 / 0.1.16 | 3.12.16 / 159.0.8154.110 | 42、7、42 |
+
+两轮的第二组都能交出一份真实存在的旧报表。升级后仍须检查最终链接中的任务字段。两轮的 Python 和 Chrome 也有变化，不能把结果归因于某一个依赖。
 
 把两个文件保存在一个新目录，使用 Python 3.12 建立独立环境：
 
@@ -164,7 +175,7 @@ python -m pip check
 python browser-use-download-delivery-lab.py --output browser-download-results.json
 ```
 
-安装依赖需要联网。实验脚本使用已经安装的 Chrome、Chromium 或 Edge，**不负责安装或更新浏览器**；自动发现失败时，可通过 `--browser-executable` 指定本地可执行文件。上述环境是本轮实际覆盖范围，不把浏览器品牌可配置理解成所有平台都已验证。
+安装依赖需要联网。若脚本在启动前提示版本不符，先核对虚拟环境与两份下载的版本。请用普通的 `python` 运行，`-O` 会关闭断言，脚本会拒绝启动。实验脚本使用已经安装的 Chrome、Chromium 或 Edge，**不负责安装或更新浏览器**；自动发现失败时，可通过 `--browser-executable` 指定本地可执行文件。上述环境是本轮实际覆盖范围，不把浏览器品牌可配置理解成所有平台都已验证。
 
 脚本会启动绑定到 `127.0.0.1` 随机端口的测试服务，为各组建立独立工作区和浏览器配置，再运行真实 `Agent.run()`。它使用合成 `FunctionModel`，关闭 judge 和 web search，不需要模型 Key，也不创建 Cloud 浏览器。调用前关闭使用统计、自动登录和更新检查，禁用 python-dotenv；另检查 Harness 安装位置可能读取的 `.env`，以及本轮专用工作目录中的 `.env` 和 `agent_helpers.py`，发现既有文件就拒绝启动。随后以最小环境启动实验子进程。
 
@@ -182,22 +193,24 @@ encoded_current_then_stable responses=5   final_hash_matches_task=true
 
 中间的 `false` 是故意留下的失败基线，不能删掉后宣称三组业务任务都成功。脚本只有在这组确实交付旧稿、其余两组交付当前内容，并满足工具调用与资源收尾断言时才通过。
 
+脚本把同一 GUID 的重复完成通知合并，逐一比对开始事件的来源和完成事件的 GUID 集合，再核对落盘文件名和哈希。第二组必须确实读到上期的 `previous / 7`，随便一份不匹配的文件也会使实验失败。
+
 每组详细结果把合成调用序列、SDK 工具回执、实际 HTTP 路由、GUID 下载事件、下载文件清单和最终目标回读分开保存。核对顺序是：浏览器是否请求了对应附件；完成事件与落盘文件能否关联；最终答案指向哪一份；目标文件的 `task_id`、`total` 和预期哈希是否匹配。文件和来源映射同时存在，才能说明为什么选中了它。
 
 实验结束会关闭本轮 Agent 和测试服务，检查自己启动的进程与运行时资源；下载文件和结果证据保留在本轮临时目录，便于复查后自行清理。若找不到浏览器、依赖版本不符、下载等待超时、最终目标越出工作区或资源未收尾，先按该失败阶段查看本轮证据，不要把等待时间调大后的一次退出当作修复。
 
 ## 需求来源、版本与本例没有回答的问题
 
-我们在 **2026-11-23** 重读了两份近三十天的独立原帖，它们涉及文件交付的不同阶段：
+首发时选取了两份独立原帖，**2026-12-19** 再次核对。两位作者报告的问题出现在文件交付的不同阶段。
 
 | 原始来源与作者 | 原日期（UTC） | 作者报告及与本例的关系 |
 | --- | --- | --- |
 | [#6479](https://github.com/browser-use/browser-use/issues/6479)，wang1299 | 2026-11-20 09:00:58 | 1.0.6 / Windows / fresh-local 下载列表短暂暴露 GUID 路径，随后命名令旧路径失效；提示要把事件、名称和最终读回连起来。本文没有复现其竞态或采用作者次数作为本站结果。 |
-| [#6447](https://github.com/browser-use/browser-use/issues/6447)，adityajai119 | 2026-11-17 05:56:35 | 1.0.6 的编码链接、链接语法及工作区外路径检查问题；本文在固定 1.0.8 的实际下载链中验证了其中一种编码链接情形，没有穷尽原帖全部输入。 |
+| [#6447](https://github.com/browser-use/browser-use/issues/6447)，adityajai119 | 2026-11-17 05:56:35 | 1.0.6 的编码链接、链接语法及工作区外路径检查问题；本文在固定 1.0.12 的实际下载链中验证了其中一种编码链接情形，没有穷尽原帖全部输入。 |
 
-当日两帖仍 open。[#6481](https://github.com/browser-use/browser-use/pull/6481)、[#6448](https://github.com/browser-use/browser-use/pull/6448)以及新关联的 [#6505](https://github.com/browser-use/browser-use/pull/6505)、[#6510](https://github.com/browser-use/browser-use/pull/6510)均未合并。分支说明、作者测试和机器人审阅只作追踪资料，不额外计独立需求；本实验没有安装这些分支，也不宣布其中的修复已经正式发布。
+复验当日两帖仍开放。[#6481](https://github.com/browser-use/browser-use/pull/6481)、[#6448](https://github.com/browser-use/browser-use/pull/6448)以及新关联的 [#6505](https://github.com/browser-use/browser-use/pull/6505)、[#6510](https://github.com/browser-use/browser-use/pull/6510)均未合并。分支说明、作者测试和机器人审阅只作追踪资料，不额外计独立需求；本实验没有安装这些分支，也不宣布其中的修复已经正式发布。
 
-固定 [1.0.8 Release](https://github.com/browser-use/browser-use/releases/tag/1.0.8) 原发布为 **2026-11-22 03:30:41 UTC**；[PyPI wheel](https://pypi.org/pypi/browser-use/1.0.8/json) 上传于 **03:44:53.401216 UTC**。核对日的官方 [Quickstart](https://docs.browser-use.com/open-source/quickstart) 安装示例仍固定 1.0.6，本文使用自己的固定依赖，不混用版本说明。官方 [Files](https://docs.browser-use.com/open-source/files) 页也把 fresh-local、Cloud 复制和附着现有 Chrome/CDP 分开：最后一种入口的 `result.downloads` 为空是其文档约定，不能套用本例的下载清单预期。
+[首发采用的 1.0.8](https://github.com/browser-use/browser-use/releases/tag/1.0.8) 发布于 2026-11-22。[本轮采用的 1.0.12](https://github.com/browser-use/browser-use/releases/tag/1.0.12) 发布于 2026-12-08 21:30 UTC，[PyPI wheel](https://pypi.org/pypi/browser-use/1.0.12/json) 于当天 21:35 UTC 上传。12-19 查阅的官方 [Quickstart](https://docs.browser-use.com/open-source/quickstart) 安装示例仍写 1.0.6，复现本文请使用上面的固定依赖表。官方 [Files](https://docs.browser-use.com/open-source/files) 页也把 fresh-local、Cloud 复制和附着现有 Chrome/CDP 分开：直接附着 `Browser('chrome')` 或 `Browser(cdp_url=...)` 时，文档说明 `result.downloads` 为空。本文用的是 `Browser('chromium')`。
 
 本文借鉴了 Playwright 团队 [Python Downloads](https://playwright.dev/python/docs/downloads) 对“围住触发动作、等待完成、明确保存位置”的解释方法，以及异步事件可能比主流程结束更晚的提醒。该页于本轮实际阅读，首次发布日期未确认；本实验使用 Browser Use，没有执行 Playwright 教程或比较两套工具的性能。
 
