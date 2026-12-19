@@ -4,7 +4,7 @@
 
 ## 本周优先项（2026-12-14 至 2026-12-20，12-13 周评确定）
 
-**12-19 晚间。** [Browser Use 案例](https://codex.modelsp.com/cases/browser-use-download-delivery-lab)与固定依赖已更新到 1.0.12。[复盘](reviews/2026-12-19.md)记录正式页读回，Content/lint/build 与 Workers Builds 均成功。12-20 周评仍按原定晚间时段进行。
+**12-19 晚间。** [Browser Use 案例](https://codex.modelsp.com/cases/browser-use-download-delivery-lab)与固定依赖已更新到 1.0.12。[复盘](reviews/2026-12-19.md)记录正式页读回，Content/lint/build 与 Workers Builds 均成功。12-20 周评仍按原定晚间时段进行。届时分开核对选读检索、文件下载和独立完成反馈。若遇“要下载”加长链接的漏检，保留去标识问法、首条引用和类型筛选做对照。T15 仍按 11-23 首发回看。
 
 **12-18 晚间。** [两次发布与手机搜索下载](reviews/2026-12-18.md#晚间独立核验)已核对。若收到错引，先核工具组名与首条来源。若收到断流反馈，先核有无正文片段、未完成提示与引用，无须收集完整对话。T25 保留原回看日期。
 

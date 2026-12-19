@@ -1,6 +1,6 @@
 # 持续选题池
 
-维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-18（Asia/Shanghai）。
+维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-19（Asia/Shanghai）。
 
 11-30 09:04 轮：T15 11-23 原七日回看完成。Browser Use 官方 1.0.9 最新 Release 内容（proxy rotation / Claude prompt caching）不涉及本文 1.0.8 下载对照；#6479/#6447 与 #6481/#6448/#6505 均未关闭/合并，无须更改固定稿。无新增独立读者任务产物，保留原文、首发日与 12-23 三十日窗口；详见[当日复盘](reviews/2026-11-30.md)。
 
@@ -18,6 +18,8 @@
 - 每次调整同步本文件、BACKLOG 和当日复盘。证据台账留在这里，BACKLOG 只保留当前排序，避免多个完整选题清单互相漂移。
 
 ## 当前选题状态
+
+12-19 [更新 Browser Use 下载实验与检索](reviews/2026-12-19.md)。旧依赖需要成套更换。正式下载件实跑仍能识别误交旧稿。保留原文及 12-23 观察日期，不把依赖修订另列为新产品选题。
 
 12-18 [本站修复](reviews/2026-12-18.md)让读者能识别未完成的回答，并按工具组名和任务找到原文。[邮件分页补查](#12-18-邮件分页补查)没有补足新版运行或真实邮箱的证据，保留固定实验。
 
@@ -254,6 +256,10 @@
 - **12-01 原三十日回看**：官方仓库 `main` 仍为 `8c32a9dc5d72c033816c6a8110b37f40cf94fba4`；固定首发提交 `6337fc823ce20251c8de8085948165c81aaa701e` 与当前提交的 Git tree 再读均为 `3efbb036e5a56183c6bf642e2e1856a1f64e7be3`。当前 Release 为 0、Issue 为 0；GitHub PR 列表端点返回 404，不能据此断言有或没有 PR。原两份 Discussion 没有作为本站独立读者产物的新证据；没有新增复现、客户端运行或业务/渠道任务成果，访问/收益报告不可得。保留源码/替身层级结论与稳定页，不重跑已通过的全新 clone 流程、不推断原型已生产化。详见[12-01复盘](reviews/2026-12-01.md)。
 
 ### T15：Browser Use 与浏览器任务的结果验收
+
+- **12-19 修订原下载实验。** 读者要把同名附件交给下一个处理步骤，需要知道最终链接是否确实指向当前报表。首发依据为两位作者独立报告的 [#6479](https://github.com/browser-use/browser-use/issues/6479)（11-20，1.0.6，Windows 上的临时路径）和 [#6447](https://github.com/browser-use/browser-use/issues/6447)（11-17，1.0.6，编码链接）。12-19 重读，两帖仍开放，第二帖已超过三十天。相关四个 PR 均未合并。[#6553](https://github.com/browser-use/browser-use/issues/6553)（11-27）和 [#6559](https://github.com/browser-use/browser-use/pull/6559)（11-28）属同一慢下载测试线索，[#6708](https://github.com/browser-use/browser-use/pull/6708)（12-16）涉及 Cloud，均不另计本地同名错稿需求。
+- [1.0.8](https://github.com/browser-use/browser-use/releases/tag/1.0.8)（11-22）与 Harness 0.1.13 均固定 [Pillow 12.3.0](https://pypi.org/pypi/pillow/12.3.0/json)，落在 [10-17 公告](https://github.com/python-pillow/Pillow/security/advisories/GHSA-xvh5-g6gv-559v)范围。[1.0.10 说明](https://github.com/browser-use/browser-use/releases/tag/1.0.10)（11-30）提出升级，12-19 PyPI 版本接口返回 404，发行索引中也未见该版，不推荐按该命令复现。[Quickstart](https://docs.browser-use.com/open-source/quickstart) 示例仍为 1.0.6，[Files](https://docs.browser-use.com/open-source/files) 区分本地新浏览器和附着已有会话，两页原发日未确认。
+- [1.0.12](https://github.com/browser-use/browser-use/releases/tag/1.0.12)（12-08，日期按 UTC）与 [Harness 0.1.16](https://pypi.org/pypi/browser-harness/0.1.16/json) 均要求 Pillow 13.0.0。选用可安装且三组回读完整的组合。保留 11-23 首发及 12-23 三十日窗口。参照 [Playwright 下载指南](https://playwright.dev/python/docs/downloads)（首发日未确认）区分动作、完成和交付，正文补两轮结果、旧环境迁移与实际错误对照。读者可带走脚本与固定表。见[当日复盘](reviews/2026-12-19.md#下载同名报表的复验)。
 
 - **11-30 T15原七日决定**：当日官方/两原帖全评论/四PR及全文承诺复核、所查本站入站范围没有新独立任务产物；保留固定1.0.8稿、助手、两文件和现有SDK实验推荐，效果证据不足结案，不续七日/改首发或正文核对日，原12-23保持。当前正式1.0.9与固定实验分开；#6448测试merge SHA、#6505/#6510可合并性字段变化不当实际merge，未重跑旧三组/抓新AST，详见[当日复盘](reviews/2026-11-30.md#t15-原七日保留固定实验以独立效果证据不足结束本次判断)。
 
