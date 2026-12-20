@@ -176,6 +176,7 @@ const commandsByEntry = new Map(knowledgeBase.map((entry) => [entry.id, document
 
 const guideTitles = [
   ...editorial.toolkits,
+  ...editorial.practice.flatMap(({ title, href, label }) => [{ title, source: href }, { title: label, source: href }]),
   ...editorial.articles.map(({ title, href }) => ({ title, source: href })),
 ]
   .map(({ title, source }) => ({ title: normalizeSearch(title), source }))

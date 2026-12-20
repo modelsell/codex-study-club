@@ -1,40 +1,138 @@
 {
-  "checkedAt": "2026-12-19",
+  "checkedAt": "2026-12-20",
   "identity": {
     "name": "Agent 实践室",
     "parent": "CODEX STUDY CLUB",
-    "description": "产品研究、工作方法与可复现实验"
+    "description": "给小团队和独立开发者的中文 Agent 工作手册。用 Codex、Claude 等助手做出一份述职、一张费用表、一个能预览的网页。附示例材料、任务指令和检查方法。"
   },
   "hero": {
-    "eyebrow": "给认真用 Agent 做事的人",
+    "eyebrow": "Agent 工作手册",
     "title": [
-      "看懂新工具，",
-      "做出真成果。"
+      "今天，让 Agent",
+      "帮你做点什么？"
     ],
-    "description": "从 Codex、Claude Code 到更多 Agent，把产品变化讲清，把完整任务展开，把方法和工具留给你。",
-    "promise": "把机制讲清，把例子做完整，把取舍留给读者。"
+    "description": "选一件手头的事。先看成品，再把任务和示例材料一起复制给你的 AI 助手。"
   },
-  "feature": {
-    "href": "/cases/mail-pagination-replay-lab",
-    "eyebrow": "本期深读 / 邮件自动化",
-    "title": "邮件 Agent 漏了最早的一封，重启能找回吗？",
-    "description": "第二页连续抛出异常，重启后分两轮收齐 251 封信。换成连续返回 503，为什么漏掉了最早的一封？",
-    "scope": "源码研究 · 本地对照",
-    "action": "跟着第一封信走两轮",
-    "diagram": {
-      "label": "逐封比对来源清单、列表翻页、游标、登记行和本地草稿预览",
-      "caption": "从 251 封合成邮件开始",
-      "steps": [
-        "清单",
-        "翻页",
-        "游标",
-        "登记",
-        "预览"
+  "practice": [
+    {
+      "id": "report",
+      "label": "写年终总结",
+      "href": "/cases/agent-year-review",
+      "task": "/templates/year-review.txt",
+      "title": "AI 帮我干了活，述职怎么写？",
+      "caption": "东区报修单 · 漏填编号退回率",
+      "rows": [
+        [
+          "改版前",
+          "8 / 40",
+          "20%"
+        ],
+        [
+          "上线后",
+          "2 / 40",
+          "5%"
+        ]
       ],
-      "note": "第 1 封信，在哪一步不见了？"
+      "result": "为避免耽误紧急报修，我否决了强制填编号的方案，提出加一张位置示意图，保留紧急跳过入口。",
+      "note": "三份周报，两批工单。个人的决定藏在评审纪要里。",
+      "action": "看四次写作对照"
+    },
+    {
+      "id": "expenses",
+      "label": "整理票据",
+      "href": "/cases/receipt-check",
+      "task": "/templates/receipt-practice.txt",
+      "title": "6 张票据，怎么算出 200 元？",
+      "caption": "差旅费用核对表 · 人民币",
+      "rows": [
+        [
+          "可读金额",
+          "5 张",
+          "408 元"
+        ],
+        [
+          "酒店副本",
+          "重复",
+          "−128 元"
+        ],
+        [
+          "文印费",
+          "缺单号",
+          "−80 元"
+        ]
+      ],
+      "result": "小计 200 元。两次打车都是 36 元，单号不同，往返都要算。书店那张看不清金额，留空等补。",
+      "note": "给文印费补上单号，再手动确认。表里的小计会变成 280 元。",
+      "action": "看步骤和 Excel 表"
+    },
+    {
+      "id": "preview",
+      "label": "并行改网页",
+      "href": "/cases/parallel-agent-previews",
+      "task": "/templates/preview-brief.txt",
+      "title": "两个 Agent 改网页，怎么看到各自的版本？",
+      "caption": "演出报名页 · 标题与按钮",
+      "rows": [
+        [
+          "A 改标题",
+          "日落音乐会",
+          "查看详情"
+        ],
+        [
+          "B 改按钮",
+          "海边音乐会",
+          "预约座位"
+        ],
+        [
+          "合并后",
+          "日落音乐会",
+          "预约座位"
+        ]
+      ],
+      "result": "如果两次预览都显示新标题，先检查 B 是否连到了 A 的端口。换回自己的地址，正确按钮就出现了。",
+      "note": "本机 Git 和 HTTP 实验。脚本模拟两次修改。",
+      "action": "跑一次本地预览"
     }
-  },
+  ],
+  "picks": [
+    "/cases/agent-year-review",
+    "/cases/receipt-check",
+    "/cases/parallel-agent-previews",
+    "/cases/pptx-source-evidence-lab",
+    "/cases/reusable-review-skill",
+    "/cases/claude-code-project-rules-audit"
+  ],
   "articles": [
+    {
+      "href": "/cases/agent-year-review",
+      "title": "活儿有 AI 帮忙，年终总结怎么写出自己的贡献？",
+      "tool": "述职 / 写作",
+      "kind": "方法指南",
+      "description": "删掉唯一写着个人决策的纪要，助手还会交出一份个人总结吗？试着改一条指令。",
+      "outcome": "三份周报 · 一条纪要 · 述职模板",
+      "scope": "四次独立 Codex 文本练习，材料为虚构的门店报修记录。",
+      "research": false
+    },
+    {
+      "href": "/cases/receipt-check",
+      "title": "让 Agent 整理 6 张票据，为什么 408 元只计入 200 元？",
+      "tool": "差旅 / 表格",
+      "kind": "工具实践",
+      "description": "两次打车同价，酒店结算单重复。补回文印单号，观察小计怎么变。",
+      "outcome": "六段合成票据 · 带公式的 Excel 样表",
+      "scope": "核过合成文字、计算结果与补单变化。未测试真实票据识别。",
+      "research": false
+    },
+    {
+      "href": "/cases/parallel-agent-previews",
+      "title": "两个 Agent 同时改网页，为什么预览成了同一版？",
+      "tool": "并行开发 / Git",
+      "kind": "工具实践",
+      "description": "一个人改标题，另一个改按钮。用同一张活动页看懂两个工作树为什么会连到同一个服务。",
+      "outcome": "两份分工说明 · 一键复现脚本",
+      "scope": "本机 Git 与 HTTP 实验，脚本模拟两人修改。未测试客户端调度。",
+      "research": false
+    },
     {
       "href": "/cases/mail-pagination-replay-lab",
       "title": "邮件 Agent 漏了最早的一封，重启能找回吗？",
@@ -188,8 +286,32 @@
   ],
   "paths": [
     {
-      "id": "first-task",
+      "id": "office",
       "number": "01",
+      "title": "把散落的材料做成报告",
+      "question": "周报、票据、PPT 里的数字和结论，怎样写到一页上？",
+      "result": "可核对的述职段落、费用明细和图表出处。按材料挑一篇开始。",
+      "links": [
+        "/cases/agent-year-review",
+        "/cases/receipt-check",
+        "/cases/pptx-source-evidence-lab"
+      ]
+    },
+    {
+      "id": "build",
+      "number": "02",
+      "title": "让两个 Agent 分头干活",
+      "question": "怎样分配改动、分开预览，再审查合并后的网页？",
+      "result": "两份分工说明、分支预览和带证据的审查记录。",
+      "links": [
+        "/cases/minimal-bug-fix-with-reproduction",
+        "/cases/parallel-agent-previews",
+        "/cases/reusable-review-skill"
+      ]
+    },
+    {
+      "id": "first-task",
+      "number": "03",
       "title": "把一个任务交给 Agent",
       "question": "需求还模糊，怎样开始才不会一路跑偏？",
       "result": "一份明确的任务、一组可复现输入和自己的验收条件。",
@@ -201,7 +323,7 @@
     },
     {
       "id": "long-work",
-      "number": "02",
+      "number": "04",
       "title": "把长任务接着做下去",
       "question": "任务中断、上下文变长，怎样保留现场和资料？",
       "result": "可续接的检查点，以及按工具选择的存储与恢复方法。",
@@ -214,7 +336,7 @@
     },
     {
       "id": "switch-tools",
-      "number": "03",
+      "number": "05",
       "title": "切换工具，先核对关键环节",
       "question": "换了 Agent、模型或项目规则，如何知道变化生效？",
       "result": "文件盘点、请求路径与统计记录三类核对思路，按所用工具选读。",
@@ -226,7 +348,7 @@
     },
     {
       "id": "team-delivery",
-      "number": "04",
+      "number": "06",
       "title": "设计团队的交付链",
       "question": "接单、做完、等审查、回传结果，分别由什么证明？",
       "result": "一条可以审查的任务链，以及审查、文件与业务记录的对账方法。",
@@ -244,6 +366,66 @@
     }
   ],
   "toolkits": [
+    {
+      "id": "year-review",
+      "title": "年终述职与个人贡献",
+      "category": "任务模板",
+      "description": "用三份周报和一次讨论区分个人选择与团队成果。",
+      "environment": "复制 TXT 到文字助手，再用空白模板整理自己的项目。",
+      "source": "/cases/agent-year-review",
+      "files": [
+        {
+          "href": "/templates/year-review.txt",
+          "label": "完整练习",
+          "format": "TXT"
+        },
+        {
+          "href": "/templates/year-review.md",
+          "label": "空白模板",
+          "format": "MD"
+        }
+      ]
+    },
+    {
+      "id": "receipt-check",
+      "title": "差旅票据核对表",
+      "category": "任务模板",
+      "description": "保留同价的两次出行，找出酒店副本，并试着补回一笔文印费。",
+      "environment": "六份合成文字，样表固定六行。用支持 XLSX 重算的表格软件打开。",
+      "source": "/cases/receipt-check",
+      "files": [
+        {
+          "href": "/templates/receipt-practice.txt",
+          "label": "六张票据与指令",
+          "format": "TXT"
+        },
+        {
+          "href": "/templates/receipt-check.xlsx",
+          "label": "已填样表",
+          "format": "XLSX"
+        }
+      ]
+    },
+    {
+      "id": "parallel-previews",
+      "title": "双工作树网页预览",
+      "category": "复现实验",
+      "description": "先找出看错的预览，再验证合并后同时保留新标题和新按钮。",
+      "environment": "文字题无需安装。脚本需要 Python 3.9+、Git 2.28+ 和本机回环连接。",
+      "source": "/cases/parallel-agent-previews",
+      "files": [
+        {
+          "href": "/templates/preview-brief.txt",
+          "label": "找错练习",
+          "format": "TXT"
+        },
+        {
+          "href": "/templates/parallel-previews.py",
+          "label": "预览脚本",
+          "format": "PY"
+        }
+      ]
+    },
     {
       "id": "mail-pagination",
       "title": "邮件分页与重启对照",

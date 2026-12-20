@@ -4,7 +4,7 @@ import styles from "@/components/case-library.module.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { cases, knowledge } from "@/lib/content";
-import { readings, toolkitsFor } from "@/lib/editorial";
+import { practice, readings, toolkitsFor } from "@/lib/editorial";
 
 export const metadata: Metadata = {
   title: "Agent 文章与实验",
@@ -21,6 +21,7 @@ export default function CasesPage() {
     templateLinks: item.templateLinks,
     relatedTerms: [
       readingsByPath.get(`/cases/${item.slug}`)?.title,
+      ...practice.filter((task) => task.href === `/cases/${item.slug}`).flatMap((task) => [task.title, task.label]),
       // Secondary references often cover a different task, such as auditing
       // an existing list rather than fetching the next page of mail.
       ...knowledge.filter((entry) => entry.sources[0]?.href === `/cases/${item.slug}`).flatMap((entry) => entry.terms),
@@ -47,9 +48,9 @@ export default function CasesPage() {
           <header className={styles.intro} id="top">
             <div>
               <span className={styles.kicker}>THE LIBRARY / 文章与实验</span>
-              <h1>找到下一篇<br />值得读的文章。</h1>
+              <h1>你想用 Agent<br />做什么？</h1>
             </div>
-            <p>按问题、工具和内容类型选读。方法指南、工具实践与 CLI / SDK 实验分别标明，实际环境和验证范围见正文。</p>
+            <p>从述职、费用表、网页开发到自动化排查，可以按任务、工具名或文件名搜索。每篇标明练习条件与验证范围。</p>
           </header>
           <CaseLibrary items={caseMetadata} />
         </div>

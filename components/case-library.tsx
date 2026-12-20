@@ -25,7 +25,7 @@ function readServerCategory() {
   return "all-cases";
 }
 
-const suggestedKeywords = ["OpenHands", "Claude Code", "CI", "续接"];
+const suggestedKeywords = ["年终总结", "票据", "并行改网页", "Skill", "续接"];
 
 type SearchItem = CaseListItem & { relatedTerms: string; templateLinks?: string[] };
 

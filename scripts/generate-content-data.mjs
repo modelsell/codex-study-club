@@ -195,7 +195,22 @@ function readIndustryInsights() {
     .sort((a, b) => a.title.localeCompare(b.title, "zh-CN"));
 }
 
+// Embed only the public exercise texts needed by the static home page.
+// Each copy button uses the same source as the corresponding download.
+function readPracticePrompts() {
+  const index = path.join(contentRoot, "editorial/site.json");
+  if (!fs.existsSync(index)) return {};
+  const { practice } = JSON.parse(fs.readFileSync(index, "utf8"));
+  return Object.fromEntries(practice.map(({ id, task }) => {
+    if (!/^\/templates\/[a-z0-9-]+\.txt$/.test(task)) throw new Error(`Invalid exercise: ${task}`);
+    const text = fs.readFileSync(path.join(root, "public", task), "utf8").trim();
+    if (!text) throw new Error(`Empty exercise: ${task}`);
+    return [id, text];
+  }));
+}
+
 const generated = {
+  practicePrompts: readPracticePrompts(),
   cases: readCases(),
   updates: readUpdates(),
   tutorials: readTutorials(),

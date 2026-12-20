@@ -15,12 +15,12 @@ export function SiteFooter() {
       <div className={"shell " + styles.grid}>
         <div className={styles.identity}>
           <Link href="/" className={styles.brand}><BrandMark /><strong>Agent 实践室<small>Codex Study Club</small></strong></Link>
-          <p>看懂新工具，<br />做出真成果。</p>
+          <p>从一份成品，<br />学会一种做法。</p>
           <a href="https://modelsell.com/" rel="noreferrer" target="_blank" className={styles.credit}>由 Modelsell 支持 <ArrowUpRight size={13} /></a>
         </div>
         {groups.map((group) => <nav key={group.title} aria-label={group.title}><h2>{group.title}</h2>{group.links.map((link) => <a key={link.href} href={link.href} {...(link.href.startsWith("https:") ? { target: "_blank", rel: "noreferrer" } : {})}>{link.label}</a>)}</nav>)}
       </div>
-      <div className={"shell " + styles.bottom}><p>独立中文实践社区。产品研究、工作方法与可复现实验，验证范围见各篇记录。</p><a href="https://developers.openai.com/codex/" target="_blank" rel="noreferrer">OpenAI 官方文档 <ArrowUpRight size={13} /></a><a href="https://x.com/modelsellcom" target="_blank" rel="noreferrer">Modelsell on X <ArrowUpRight size={13} /></a></div>
+      <div className={"shell " + styles.bottom}><p>中文 Agent 工作手册 · 独立实践社区，保留产品研究与复现实验。</p><a href="https://developers.openai.com/codex/" target="_blank" rel="noreferrer">OpenAI 官方文档 <ArrowUpRight size={13} /></a><a href="https://x.com/modelsellcom" target="_blank" rel="noreferrer">Modelsell on X <ArrowUpRight size={13} /></a></div>
     </footer>
   );
 }

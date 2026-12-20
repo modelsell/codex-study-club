@@ -20,8 +20,9 @@ type StreamEvent =
 
 const suggestions = [
   "第一次使用 Codex，应该从哪里开始？",
-  "Deep Agents 重启后怎么恢复资料？",
-  "Claude Code 的项目规则怎么检查？",
+  "怎样用周报写年终总结？",
+  "出差报销怎么整理票据？",
+  "两个 Agent 并行改网页，预览串版怎么查？",
 ];
 
 export function ChatAssistant() {

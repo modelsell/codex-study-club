@@ -90,3 +90,24 @@ test("case downloads follow local links, including shared files outside the tool
     ["/templates/shared.md", "/templates/examples/SKILL.md", "/templates/record.json", "/templates/extra.txt"]);
   assert.deepEqual(cases.find((item) => item.slug === "second").templateLinks, ["/templates/shared.md"]);
 });
+
+test("home exercises follow the downloadable text and reject other files", (t) => {
+  const { source, run, snapshot } = fixture(t);
+  const root = path.resolve(path.dirname(source), "../../..");
+  const index = path.join(root, "content/editorial/site.json");
+  const input = path.join(root, "public/templates/office.txt");
+  for (const file of [index, input]) fs.mkdirSync(path.dirname(file), { recursive: true });
+  const select = (task) => fs.writeFileSync(index, JSON.stringify({ practice: [{ id: "office", task }] }));
+  select("/templates/office.txt");
+  fs.writeFileSync(input, "整理示例材料。\n");
+  assert.equal(run().status, 0);
+  const before = fs.readFileSync(snapshot, "utf8");
+  assert.deepEqual(JSON.parse(before).practicePrompts, { office: "整理示例材料。" });
+  fs.writeFileSync(input, "变更后的任务");
+  assert.equal(run("--check").status, 1);
+  for (const path of ["/templates/../office.txt", "/templates/missing.txt", "/templates/example.py"]) {
+    select(path);
+    assert.notEqual(run().status, 0);
+  }
+  assert.equal(fs.readFileSync(snapshot, "utf8"), before);
+});

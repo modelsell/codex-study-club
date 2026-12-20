@@ -1,19 +1,27 @@
 # Agent 实践室 · Codex Study Club
 
-> 看懂新工具，做出真成果。产品研究、工作方法与可复现实验。
-> A Chinese field guide to agent products, workflows and reproducible experiments.
+> 给小团队、独立开发者和运营同事的中文 Agent 工作手册。
+> A Chinese workbook for everyday AI tasks, with sample inputs, finished examples and reusable files.
 
 [中文说明](#中文说明) · [English](#english) · [在线访问](https://codex.modelsp.com) · [开源赞助计划](https://codex.modelsp.com/agent-awards)
 
 [参与贡献](CONTRIBUTING.md) · [每日运营规则](docs/operations/README.md) · [公开复盘](docs/operations/reviews/README.md) · [维护待办](docs/operations/BACKLOG.md)
 
-![Agent 实践室：看懂新工具，做出真成果](public/agent-fieldnotes-cover.png)
+![Agent 实践室的年终总结、票据整理与并行开发练习](public/agent-workbook-cover.png)
 
-**Agent 实践室**面向认真用 Agent 完成任务的中文读者，保留 Codex Study Club 的教程与社区，研究 Codex、Claude Code、DeepSeek 及更多 Agent。内容从具体问题展开：解释机制，走完例子，比较取舍，交付能复用的工具或方法。先按[任务路线](https://codex.modelsp.com/paths)找阅读顺序，在[文章与实验](https://codex.modelsp.com/cases)筛选内容，到[工具包](https://codex.modelsp.com/toolkit)带走模板与复现文件。
+**今天，让 Agent 帮你做点什么？** 在[首页](https://codex.modelsp.com)选一个场景，先看交付示例，再把任务和示例材料一起复制给你的助手。对照文章和下载文件，检查结果里最容易漏掉的一步。也可以从[任务路线](https://codex.modelsp.com/paths)、[文章与实验](https://codex.modelsp.com/cases)或[工具包](https://codex.modelsp.com/toolkit)开始。
 
-发布前交叉核对官方资料和真实需求，区分源码研究、SDK/CLI 实验、工具验证与客户端实测；规范见[内容引入门槛](docs/operations/CONTENT-GATE.md)及[深度标准](docs/operations/EDITORIAL-STANDARD.md)。基于本地 Markdown 的资料助手帮助读者找到对应正文。
+## 三个可以马上试的任务
 
-## 本期选读（2026-12-19 整理）
+| 手里的材料 | 要拿到什么 | 直接下载 |
+| --- | --- | --- |
+| 三份周报和一次讨论 | [写清自己贡献的年终总结](https://codex.modelsp.com/cases/agent-year-review)，试着删掉唯一能证明个人决策的记录 | [练习](public/templates/year-review.txt) · [空白模板](public/templates/year-review.md) |
+| 六张差旅票据 | [保留两次同价车费的费用表](https://codex.modelsp.com/cases/receipt-check)，补回单号再看金额 | [练习](public/templates/receipt-practice.txt) · [Excel 样表](public/templates/receipt-check.xlsx) |
+| 标题和按钮两份改动 | [分别检查网页预览再合并](https://codex.modelsp.com/cases/parallel-agent-previews)，找出返回成功却看错的版本 | [练习](public/templates/preview-brief.txt) · [本地脚本](public/templates/parallel-previews.py) |
+
+练习采用合成材料。真实运行的文本任务、表格重算、Git 与 HTTP 实验各有适用范围。每篇文章分别说明验证条件。选题依据见[内容门槛](docs/operations/CONTENT-GATE.md)和[深度标准](docs/operations/EDITORIAL-STANDARD.md)。
+
+## 专项研究与复现实验
 
 - [邮件 Agent 漏了最早的一封，重启能找回吗？](https://codex.modelsp.com/cases/mail-pagination-replay-lab) 在三个固定提交的轮询函数上比较分页、处理上限与错误恢复。附 17 组本地对照和逐封核对表。使用合成邮件和本地预览，未接真实邮箱或模型。
 
@@ -87,7 +95,7 @@
 
 ### 项目内容
 
-网站以“从任务出发、理解机制、带走成果”组织入口：[任务路线](https://codex.modelsp.com/paths)覆盖首次交付、长任务、切换工具和团队交付；[文章与实验](https://codex.modelsp.com/cases)支持关键词、内容类型和分类组合筛选；[产品研究](https://codex.modelsp.com/community/updates)集中深度研究并保留更新档案；[工具包](https://codex.modelsp.com/toolkit)连接文件、原文与使用范围。原有 [Codex 入门](https://codex.modelsp.com/start)和[资料助手](https://codex.modelsp.com/#ask)继续提供。界面与信息架构约定见 [网站设计说明](docs/operations/SITE-DESIGN.md)。
+网站以“从任务出发、理解机制、带走成果”组织入口：[任务路线](https://codex.modelsp.com/paths)覆盖办公报告、并行开发、首次交付、长任务、切换工具和团队交付；[文章与实验](https://codex.modelsp.com/cases)支持关键词、内容类型和分类组合筛选；[产品研究](https://codex.modelsp.com/community/updates)集中深度研究并保留更新档案；[工具包](https://codex.modelsp.com/toolkit)连接文件、原文与使用范围。原有 [Codex 入门](https://codex.modelsp.com/start)和[资料助手](https://codex.modelsp.com/#ask)继续提供。界面与信息架构约定见 [网站设计说明](docs/operations/SITE-DESIGN.md)。
 
 - **Codex 新手教程**：从安装、账号与套餐，到第一个可验证任务、CLI、IDE、Cloud 和移动端协作。
 - **文章与实验**：覆盖开发自动化、CI 修复、代码审查、内容设计、知识协作及问题排查，按实际证据标明方法指南、工具实践与 CLI/SDK 实验；文章数量不代表全部完成客户端实测。
@@ -102,7 +110,7 @@
 | 内容 | 地址 |
 | --- | --- |
 | 在线站点 | [codex.modelsp.com](https://codex.modelsp.com) |
-| 任务阅读路线 | [首次交付、长任务、切换工具与团队交付](https://codex.modelsp.com/paths) |
+| 任务阅读路线 | [办公报告、并行开发与更多任务](https://codex.modelsp.com/paths) |
 | 工具包 | [模板、只读检查器与复现实验](https://codex.modelsp.com/toolkit) |
 | Codex 入门 | [按四个阶段学习](https://codex.modelsp.com/start) |
 | 桌面安装与首次验证 | [官方入口、登录与只读练习](https://codex.modelsp.com/start/02-app-installation) |
@@ -215,7 +223,7 @@ OpenAI Codex、Codex 中文教程、Codex App、Codex CLI、Codex Cloud、Codex 
 
 ### About
 
-Codex Study Club is a Chinese-first, open knowledge hub for learning and using OpenAI Codex. It publishes searchable tutorials, reproducible case studies, troubleshooting guides, Codex Skills, MCP workflows, theme resources, community updates, and AI industry insights.
+Codex Study Club is a Chinese-language workbook for small teams and independent developers using AI agents. Start with a performance review, an expense worksheet, or a pair of parallel website edits. It publishes searchable tutorials, reproducible case studies, troubleshooting guides, Codex Skills, MCP workflows, theme resources, community updates, and AI industry insights.
 
 The homepage assistant retrieves answers from the same local Markdown repository. It works without an API key by returning matching local content, and can use the OpenAI Responses API for contextual generated answers when a server-side key is configured.
 

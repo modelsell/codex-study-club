@@ -77,6 +77,7 @@ export type IndustryInsight = {
 };
 
 type GeneratedContent = {
+  practicePrompts: Record<string, string>;
   cases: CaseStudy[];
   updates: CommunityUpdate[];
   tutorials: TutorialDocument[];
@@ -88,6 +89,7 @@ type GeneratedContent = {
 
 const content = generatedContent as unknown as GeneratedContent;
 
+export const practicePrompts = content.practicePrompts;
 export const cases = content.cases;
 export const updates = content.updates;
 export const tutorials = content.tutorials;
