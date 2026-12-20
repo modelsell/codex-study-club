@@ -4,7 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { Search, X } from "lucide-react";
 import { CaseList, type CaseListItem } from "@/components/case-list";
 import { caseCategories, getCaseCategoryLabel } from "@/lib/case-categories";
-import { copiedResourcePath, normalizeSearch } from "@/lib/search-input";
+import { copiedResource, normalizeSearch } from "@/lib/search-input";
 import styles from "./case-library.module.css";
 
 function subscribeToCategory(onChange: () => void) {
@@ -43,12 +43,14 @@ export function CaseLibrary({ items }: { items: SearchItem[] }) {
     })),
     [items],
   );
-  const path = copiedResourcePath(query);
+  const resource = copiedResource(query);
   const terms = normalizeSearch(query).replace(/(\.[a-z]+)\.$/, "$1").split(/\s+/).filter(Boolean);
   const matchingItems = searchIndex
-    .filter(({ item, text }) => path === undefined
-      ? terms.every((term) => text.includes(term))
-      : path === `/cases/${item.slug}` || item.templateLinks?.includes(path))
+    .filter(({ item, text }) => {
+      if (!resource) return terms.every((term) => text.includes(term));
+      if (resource.filename !== undefined) return item.templateLinks?.some((link) => link.split("/").pop()?.toLowerCase() === resource.filename);
+      return resource.path === `/cases/${item.slug}` || item.templateLinks?.includes(resource.path);
+    })
     .map(({ item }) => item);
   const visibleItems = matchingItems.filter((item) => (activeCategory === "all-cases" || item.category === activeCategory) && (kind === "all" || (item.kind || "方法指南") === kind));
   const selectedCategory = caseCategories.find((category) => category.id === activeCategory);

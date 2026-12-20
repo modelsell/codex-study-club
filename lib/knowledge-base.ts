@@ -2,7 +2,7 @@ import "server-only";
 
 import editorial from "@/content/editorial/site.json";
 import { cases, knowledge, startArticles, themes, tutorials, updates, type SourceLink } from "@/lib/content";
-import { copiedResourcePath, normalizeSearch } from "@/lib/search-input";
+import { copiedResource, normalizeSearch } from "@/lib/search-input";
 
 export type KnowledgeKind = "assistant" | "start" | "case" | "theme" | "tutorial" | "community-update";
 
@@ -257,10 +257,13 @@ function scoreEntry(entry: KnowledgeEntry, normalizedQuestion: string, tokens: s
 }
 
 export function searchKnowledgeBase(question: string, limit = 4): KnowledgeMatch[] {
-  const path = copiedResourcePath(question);
-  if (path !== undefined) {
+  const resource = copiedResource(question);
+  if (resource) {
     return knowledgeBase
-      .filter((entry) => (entry.kind !== "assistant" && entry.href === path) || artifactPathsByEntry.get(entry.id)?.has(path))
+      .filter((entry) => {
+        if (resource.filename !== undefined) return artifactNamesByEntry.get(entry.id)?.has(resource.filename);
+        return (entry.kind !== "assistant" && entry.href === resource.path) || artifactPathsByEntry.get(entry.id)?.has(resource.path);
+      })
       .slice(0, limit)
       .map((entry) => ({ entry, score: 36 }));
   }

@@ -65,6 +65,32 @@ test("a filename can end a sentence, while a different extension or path is not 
   }
 });
 
+test("short download requests preserve all linked sources and reject lookalikes", () => {
+  const sources = (query) => sourcesForMatches(searchKnowledgeBase(query)).map(({ href }) => href).sort();
+  const files = new Set(content.cases.flatMap((item) => item.templateLinks || []));
+  assert.ok(files.size);
+  for (const file of files) {
+    const name = file.split("/").at(-1);
+    const url = `https://codex.modelsp.com${file}`;
+    const expected = sources(file);
+    for (const item of content.cases.filter((entry) => entry.templateLinks?.includes(file))) {
+      assert.ok(expected.includes(`/cases/${item.slug}`), file);
+    }
+    for (const query of [
+      `要下载 ${url}`, `我想下载“${url}?from=share#file”。`, `请下载 ${file}`,
+      `请问“${name}”怎么下载？`, `${name.toUpperCase()} 下载`,
+    ]) assert.deepEqual(sources(query), expected, query);
+    for (const query of [
+      `要下载 ${name}.bak`, `我要下载 ${url}.bak`, `要下载 /files/${name}`,
+      `下载 https://example.com${file}`, `请问https://example.com/?file=${name}怎么下载？`,
+    ]) assert.deepEqual(sources(query), [], query);
+  }
+  assert.deepEqual(sources("请问 /cases/mail-pagination-replay-lab 对应哪篇文章？"), ["/cases/mail-pagination-replay-lab"]);
+  for (const query of ["请问 AGENTS.md", "下载失败", "/skills", "怎么比较 a.py 和 b.py", "下载 a.py b.py"]) {
+    assert.equal(searchInput.copiedResource(query), undefined, query);
+  }
+});
+
 test("complete toolkit titles lead to their guides and retain dedicated answers", () => {
   for (const { title, source } of editorial.toolkits) {
     for (const question of [title, `${title}怎么下载`, `请问${title}在哪里`, `工具包里的“${title}”`]) {
