@@ -1,6 +1,6 @@
 # 持续选题池
 
-维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-19（Asia/Shanghai）。
+维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-20（Asia/Shanghai）。
 
 11-30 09:04 轮：T15 11-23 原七日回看完成。Browser Use 官方 1.0.9 最新 Release 内容（proxy rotation / Claude prompt caching）不涉及本文 1.0.8 下载对照；#6479/#6447 与 #6481/#6448/#6505 均未关闭/合并，无须更改固定稿。无新增独立读者任务产物，保留原文、首发日与 12-23 三十日窗口；详见[当日复盘](reviews/2026-11-30.md)。
 
@@ -18,6 +18,8 @@
 - 每次调整同步本文件、BACKLOG 和当日复盘。证据台账留在这里，BACKLOG 只保留当前排序，避免多个完整选题清单互相漂移。
 
 ## 当前选题状态
+
+12-20 [检索修复和七日预核](reviews/2026-12-20.md)。已复现单个附件链接带“要下载”时的漏检及外站同名误引，优先修正现有入口。保留[邮件分页实验的版本与边界](#12-20-邮件分页跟进)，没有另立新稿。
 
 12-19 [更新 Browser Use 下载实验与检索](reviews/2026-12-19.md)。旧依赖需要成套更换。正式下载件实跑仍能识别误交旧稿。保留原文及 12-23 观察日期，不把依赖修订另列为新产品选题。
 
@@ -541,6 +543,14 @@
 - 选入依据为已有可控的正常、错误响应、异常、页数上限与重启对照，可独立核验到每个 ID。[实验和编辑复核](reviews/2026-12-16.md#选题与编辑复核)限定为 Node.js 24.22.3、共享连接分支、合成输入与本机服务。真实邮件、客户端和业务回执待证。[#1432](https://github.com/anthropics/claude-ai-mcp/issues/1432)（12-15）是工具缺失，[#36681](https://github.com/n8n-io/n8n/issues/36681)（08-20）是 IMAP UID 状态，均不计作 Gmail 翻页线索。未另计 X 或 Reddit 讨论。
 
 12-23 / 2027-01-15 分别回看首次发布后七日、三十日。按组名、匿名 ID、每轮起点和预览回读判断能否复现，维护下载单列。T21 原窗口已于 12-12 结束。
+
+### 12-20 邮件分页跟进
+
+2026-12-20 核对，以下上游日期用 UTC。负责收件分类的读者需要判断重启后新增为零时是否仍有漏信。用[原实验](https://codex.modelsp.com/cases/mail-pagination-replay-lab)的[合成样本脚本](https://codex.modelsp.com/templates/mail-page-replay.mjs)对照每轮来源 ID、游标、登记和预览，比对最早一封出现与收齐全部的轮次。
+
+- [原帖一](https://github.com/moldovancsaba/salesleadgenerator/issues/357)（11-25，已关）报告最新 50 封挡住旧信。[原帖二](https://github.com/anthropics/claude-ai-mcp/issues/1389)（12-03，仍开，未注明版本）报告线程搜索漏项、没有续页令牌。共三条回复，未补齐第二个客户端的跨页请求、重启起点和完整 ID。两条独立需求不能证明根因一致。
+- Gmail REST v1 [列表](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list)与[同步指南](https://developers.google.com/workspace/gmail/api/guides/sync)页示更新分别为 04-15、09-15，初发日不详。列表总数是估算，续页看令牌。历史起点过期需重新全量同步。本站实验检查时间游标，未覆盖历史同步。
+- 原固定 2.4.390、391（11-25）及 412（12-15）六份源码与脚本摘要相符。[2.4.428](https://github.com/moldovancsaba/salesleadgenerator/commit/6e124516c3cdbcf69727427152b84286054134a1)（12-18）在三处连接选择中加入 Outlook。[2.4.432](https://github.com/moldovancsaba/salesleadgenerator/blob/486dd837b69d5ba7b11157eac01ea5163f49b257/app/lib/gmail-sync-store.ts#L714-L747)（12-19）采集整文件与 428 相同，和 412 比较时，仅核得所取轮询片段和 HTTP 重试文件相同。本轮是源码对照，未运行 432、连接邮箱或验证 Outlook。保持 12-16 的 17 组本地实验范围，12-23、2027-01-15 按原期回看。
 
 ### 12-18 邮件分页补查
 
