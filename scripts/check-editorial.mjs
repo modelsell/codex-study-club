@@ -36,9 +36,17 @@ for (const pack of data.toolkits) {
     assert.ok(linked, `Artifact absent from source guide: ${file.href}`);
   }
 }
-assert.ok(documents.has(data.feature.href));
-assert.ok(data.feature.scope && data.feature.action, "Incomplete feature scope or action");
-assert.ok(data.feature.diagram?.label && data.feature.diagram.caption && data.feature.diagram.note, "Incomplete feature diagram");
-assert.ok(Array.isArray(data.feature.diagram.steps) && data.feature.diagram.steps.length === 5 && data.feature.diagram.steps.every((step) => typeof step === "string" && step.trim()), "Feature diagram needs five named steps");
-assert.equal(new Set(data.feature.diagram.steps).size, 5, "Duplicate feature step");
+unique(data.practice, "id");
+unique(data.practice, "href");
+assert.ok(data.practice.length > 0, "No practice tasks");
+assert.equal(new Set(data.picks).size, data.picks.length, "Duplicate homepage reading");
+for (const href of data.picks) assert.ok(data.articles.some(item => item.href === href), `Unknown pick: ${href}`);
+for (const item of data.practice) {
+  assert.match(item.id, /^[a-z][a-z-]*$/);
+  assert.ok(data.picks.includes(item.href) && data.paths.some(p => p.links.includes(item.href)), `Unlisted task: ${item.id}`);
+  assert.ok(item.label && item.title && item.caption && item.result && item.note && item.action, `Incomplete preview: ${item.id}`);
+  assert.ok(item.rows.length && item.rows.every(row => row.length === 3 && row.every(Boolean)), `Invalid preview rows: ${item.id}`);
+  assert.ok(data.toolkits.some(pack => pack.source === item.href && pack.files.some(file => file.href === item.task)), `Missing task download: ${item.id}`);
+  assert.equal(content.practicePrompts[item.id], fs.readFileSync(path.join(root, "public", item.task), "utf8").trim());
+}
 console.log(`Editorial index valid: ${data.articles.length} readings, ${data.paths.length} paths, ${data.toolkits.length} toolkits.`);

@@ -17,7 +17,38 @@
 - 每日复盘记录候选推进、失败尝试、来源变化及下一步；每周日重新排序前三项。发布后补稳定 URL、提交、验证范围及独立读者反馈，无数据写不可得。
 - 每次调整同步本文件、BACKLOG 和当日复盘。证据台账留在这里，BACKLOG 只保留当前排序，避免多个完整选题清单互相漂移。
 
+## 从读者手里的材料出发
+
+以下三个选题均于 2026-12-20 查阅。外部作者自述支持的是具体工作需求，不统计流行程度或工作收益。搜索 X 未取得可核实的同题一手原帖，未用于计数。
+
+### T26 用周报写年终述职
+
+- [V2EX 11-24](https://www.v2ex.com/t/1259489) 提问，AI 参与后用文档和代码数量讲工作量已经很难。[另一位开发者 12-13 的实践](https://www.v2ex.com/t/1264356)使用以前手写的周报，也比较了年初的记录。另有 [Reddit 提问](https://www.reddit.com/r/cscareerquestions/comments/1yinil5/not_a_doom_post_using_claude_for_end_of_year/)直接询问如何从提交历史写年终总结，网页只显示相对时间，原日未确认。三者分别是诉求、自述和方法提问。
+- [OpenAI 6-02 研究](https://openai.com/index/codex-for-knowledge-work/)和[工作示例](https://openai.com/codex/for-work/)（示例页原日未知）确认了从日历、消息与文档整理周报的任务方向。工作归属、重复事项与因果判断由本站设计练习。对照 Hamel Husain [Your AI Product Needs Evals](https://hamel.dev/blog/posts/evals/)（2024-03-29）以 Lucy 的任务拆分可查错误，本题拆成重复、归属、比例、推断四项。
+- 提纲面向需要用有限记录说清本人贡献的人。给三份合成周报和一次讨论，沿同一个试点合并重复跟进，比较列工作量与按决策写结果，补一个去掉关键材料的反例。交付带来源的述职段落、可直接交给 Agent 的练习与空白模板。没有授权的个人资料、真实考评或跨产品效果比较均不纳入。
+
+### T27 整理票据做费用表
+
+- [参展者的车费整理问题](https://www.v2ex.com/t/1172050)（2025-11-11）和 [11-27 邮箱发票归集作者](https://www.v2ex.com/t/1260397)（2026 年）分别提到差旅行程与月底合计。后一条是工具作者自述，不能据此判断产品效果。
+- [12-14 主题下的费用报告](https://www.reddit.com/r/ClaudeAI/comments/1ykqbzn/comment/19u4ao6sd2s10/)与 [12-18 主题下的邮箱收票流程](https://www.reddit.com/r/ClaudeAI/comments/1yo6gr4/comment/19ubt1c7kh5i8/)来自两位用户，均为 2026 年，日期为主题日，评论精确原日待核。第二人还需要逐封找票、填表和人工确认。[Cowork 任务示例](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork)和 [OpenAI 文件说明](https://help.openai.com/en/articles/20001278-creating-and-editing-documents-spreadsheets-and-presentations-with-chatgpt)原日未知。对照 Microsoft 支持团队 [SUMIF](https://support.microsoft.com/zh-cn/excel/functions/sumif-function)（原日未知）把条件、公式与结果放在一起。
+- 给常出差、月底整理费用的人。用六份合成记录比较直接相加、按金额删重与单号加人工复核。保留同额不同单、明确副本与两条待核，交付可改的 Excel 样表。暂缓真实邮箱与图片识别。
+
+### T28 并行改一个活动页
+
+- 不同项目的 [12-06 服务复用问题](https://github.com/ndesmo/gaming/issues/178)和 [12-12 并行冲突](https://github.com/olaheavy-dev/vestagraph-platform/issues/575)都涉及并行任务预览错位。均为 2026 年作者报告。另读 [Git](https://git-scm.com/docs/git-worktree)、[Playwright](https://playwright.dev/docs/test-webserver)、[OpenAI](https://learn.chatgpt.com/docs/environments/git-worktrees) 和 [Claude](https://code.claude.com/docs/en/common-workflows#run-parallel-sessions-with-worktrees) 的官方说明（页面原日未知）。对照 Simon Willison 的 [Red/green TDD](https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/) 从验证失败写起，章节原日未知，[发布介绍](https://simonwillison.net/2026/Feb/23/agentic-engineering-patterns/)为 2026-02-23。
+- 给同时开发两个小改动的独立开发者。比较误用同一服务和独立地址，两侧都看内容，最后看合并成品。交付 Git 和 Python 本地实验，保留单任务串行更简单的情况。客户端调度和真实生产部署留待有独立样本时再测。
+
+### 下一批先研究的问题
+
+三题均为 2026-12-20 阅读的备选。日期为 2026 年原帖日期，官方动态文档未见固定原日。后续按当日材料重新核对。
+
+1. **这笔 Agent 订阅，下个月还续吗？** [12-02 一位创业者](https://www.v2ex.com/t/1261538)提到省下的时间被维护吃掉，[同日另一位开发者](https://www.v2ex.com/t/1261576)盘点订阅、API 与报销。[Claude Code 费用说明](https://code.claude.com/docs/en/costs)提示先建实际基线。计划交付一次任务的工时与现金双表，分开录入审核、重试和维护。缺少可公开的可比样本，暂不写回报或推荐结论。
+2. **新对话已经占用上下文，哪些 Skill 和 MCP 值得保留？** 两位用户分别在 [12-11](https://github.com/anthropics/claude-code/issues/116495) 和 [12-18](https://github.com/anthropics/claude-code/issues/118361) 讨论精简启动清单。核对 [Claude 的 Skill 描述](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)及 [Codex Skills](https://learn.chatgpt.com/docs/build-skills)。先做开关前后清单与同任务工具命中对照，缺少实测不以文件字节换算额度。
+3. **旧对话续写还是交给新对话？** [12-15](https://github.com/openai/codex/issues/68137) 和 [12-16](https://github.com/openai/codex/issues/68640) 分别关心用量安排和长对话恢复。结合[官方用量说明](https://learn.chatgpt.com/docs/pricing)与本站现有交接模板，先检验旧决策有没有丢、已经完成的动作有没有重跑。有真实可比计量再讨论成本。优先补现有长任务页。
+
 ## 当前选题状态
+
+12-20 新方向与首批三个题目的[编辑及验证记录](reviews/2026-12-20.md#工作手册与三份练习)。按实际发布日计回看，不沿用早上旧版的数量。
 
 12-20 [检索修复和七日预核](reviews/2026-12-20.md)。已复现单个附件链接带“要下载”时的漏检及外站同名误引，优先修正现有入口。保留[邮件分页实验的版本与边界](#12-20-邮件分页跟进)，没有另立新稿。
 

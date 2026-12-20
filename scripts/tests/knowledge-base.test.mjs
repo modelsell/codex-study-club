@@ -28,6 +28,21 @@ function loadSearchModule(code, snapshot = content) {
 
 const { knowledgeBase, searchKnowledgeBase, sourcesForMatches, knowledgeContext, localKnowledgeAnswer } = loadSearchModule(source);
 
+test("home exercise labels, preview titles and starter questions lead to the right guides", () => {
+  for (const { title, label, href } of editorial.practice) {
+    for (const question of [title, label]) {
+      assert.equal(sourcesForMatches(searchKnowledgeBase(question))[0]?.href, href, question);
+    }
+  }
+  for (const [question, slug] of [
+    ["怎样用周报写年终总结？", "agent-year-review"],
+    ["出差报销怎么整理票据？", "receipt-check"],
+    ["两个 Agent 并行改网页，预览串版怎么查？", "parallel-agent-previews"],
+  ]) {
+    assert.equal(sourcesForMatches(searchKnowledgeBase(question))[0]?.href, "/cases/" + slug, question);
+  }
+});
+
 test("reading card titles and copied case links lead back to the published articles", () => {
   for (const { title, href } of editorial.articles) {
     for (const question of [title, title.replace(/[，？]/g, ""), `《${title.replaceAll("，", ",").replaceAll("？", "?")}》`]) {

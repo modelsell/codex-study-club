@@ -17,6 +17,8 @@
 
 ## 事件边界
 
+2026-12-20 为首页样例加入两项低粒度事件。仅发送编辑预设的任务代号，不读取剪贴板内容，也不传入原题、材料、输入或回答。沿用现有主机与维护排除逻辑。先看本站数据流的总事件次数，只有报告确实提供任务代号时才拆分题目，无法访问就记不可得。未调整后台配置。
+
 2026-10-16 上午首次取得本站单数据流报告基线：在“报告概况 → 添加比较对象 → 新建”选择“数据流名称完全匹配 Codex Study Club”，只应用到当前报告，并移除“所有用户”。窗口为 **2026-09-18 至 2026-10-15**，媒体资源详细信息中报告时区为 **GMT+08:00 中国时间**。活跃用户 17、新用户 17、事件 92；事件报告为 page_view 40、session_start 22、first_visit 17、user_engagement 10、assistant_question_submitted 3。没有保存比较对象或更改收集配置。
 
 切换报告时需重新核对比较开关及“所有用户”是否恢复，不能把属性总量读成本站数量。这组数据尚未排除维护者验收或自动化访问，窗口还包含接入前日期；只能作为未清洗的接收基线，不能认定自然访客、教程完成或增长。后续先建立可比完整日期窗口与测试访问处理口径，详见 [10-16 复盘](reviews/2026-10-16.md)。
@@ -28,6 +30,8 @@
 | `page_view` | `page_path`、不含查询字符串的 `page_location` | 判断入口和页面路径，不记录搜索词或正文参数 |
 | `assistant_question_submitted` | `question_length`、`source`（`typed` 或 `suggestion`） | 判断提问入口是否被使用，不上传问题内容 |
 | `assistant_response_error` | `reason`（`request_failed` 或 `empty_response`） | 观察学习助手的粗粒度失败状态 |
+| `practice_copy` | `task_id` 取 `report`、`expenses` 或 `preview` | 仅在首页写入剪贴板成功后记录一次。手动复制、失败、下载与真实运行不计入 |
+| `practice_read` | 同上 | 点击首页示例下方指向完整教程的链接。不能推断已读完或完成任务 |
 | `community_cta_click` | `destination`（`external` 或 `community_page`） | 判断加入入口是否被点击，不上传目标地址 |
 
 不会主动发送提问文本、回答文本、原始日志、用户标识、查询字符串或账户用量。非正式域名未配置 Measurement ID 时，上述事件均不可得；不能用 GitHub Star、Fork 或共享额度窗口代替网站访问和教程完成数据。
