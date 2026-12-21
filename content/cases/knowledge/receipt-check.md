@@ -3,7 +3,7 @@ title: "让 Agent 整理 6 张票据，为什么 408 元只计入 200 元？"
 description: "两笔 36 元车费都要留，两份 128 元酒店记录只算一次。用六段合成票据练习核对来源、查重和补单，附可复制指令与带公式的 Excel 样表。"
 level: "初学者"
 surface: "票据练习 · TXT / XLSX"
-checkedAt: "2026-12-20"
+checkedAt: "2026-12-21"
 ---
 
 # 让 Agent 整理 6 张票据，为什么 408 元只计入 200 元？
@@ -49,6 +49,18 @@ checkedAt: "2026-12-20"
 
 自己做表时，也可以在空白格用 `=SUMIF(H10:H15,"计入",F10:F15)` 交叉核算。它按 H 列挑行，再加对应的实付金额，只覆盖这六行。
 
+## 两个单号看起来一样，为什么算了两次？
+
+回到刚下载的样表，在酒店副本的 `E13` 末尾按一次空格，再把 `G13` 改成“计入”。两个单号看起来都是 `H101`。旧表直接比较原始文本，多一个空格就当成另一笔，两张酒店单都进了合计，结果是 **328 元**。这时用上面的 SUMIF 也会算出 328 元，因为它沿用了同一列错误的判断。
+
+在新版表里，顺着这三处检查。
+
+1. 看第 22 至 27 行的查重明细。`D22` 和 `D25` 都是 `H101`。上方录入的原文还在，可以回查空格从哪来。
+2. 看 `J10` 和 `J13`，两处都应提示“同单多选”。两行转为待核，`C5` 只剩两笔车费，共 **72 元**。
+3. 确认 04 确实是副本后，把 `G13` 改回“重复”。小计回到 **200 元**。如果没有下方明细，请重新<a href="/templates/receipt-check.xlsx" download="receipt-check.xlsx">下载修订样表</a>。
+
+表格先用 [SUBSTITUTE](https://support.microsoft.com/zh-cn/excel/functions/substitute-function) 把全角空格和不间断空格换成普通空格，再用 [TRIM](https://support.microsoft.com/zh-cn/excel/functions/trim-function) 去掉首尾空格，把中间连续的普通空格压成一个。最后用 [COUNTIFS](https://support.microsoft.com/zh-cn/excel/functions/countifs-function) 数出商户和单号都相同、且人工选了“计入”的行。这个做法适合本题。若内部空格数量本身就是单号的一部分，或商户有别名，请回查原件，别按这张表自动判重。
+
 ## 同一批材料，三种算法
 
 回到补单前。本站用本地程序读取上面的 TXT，按同一批输入比较了三种规则。这里的差距来自规则选择，不能据此推断某款模型会犯哪种错。
@@ -75,4 +87,6 @@ checkedAt: "2026-12-20"
 
 本站逐行核对了合成文本和样表，用表格工具重算了初始、补单、缺金额和同单多选的结果。另将 TXT 的指令和六段文字交给一个独立的 Codex 子任务。它保留了六行，给出 3 条计入、1 条重复、2 条待核，合计 200 元。只测了这一次文字整理，未测试 Excel 客户端、拍照识字、真实邮箱或报销系统。200 元是按练习规则确认的小计，能否报销由所在单位审核。
 
-资料核对于 **2026-12-20**。[Claude Cowork 官方入门](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork)列举了从文件夹里的票据制作费用报告的用法。[OpenAI 的文件与表格说明](https://help.openai.com/en/articles/20001278-creating-and-editing-documents-spreadsheets-and-presentations-with-chatgpt)建议指明要保留的列和公式，交付前复查。条件求和可查 [Microsoft 的 SUMIF 示例](https://support.microsoft.com/zh-cn/excel/functions/sumif-function)。文中的票据、确认规则和表格由本站设计。
+2026-12-20 首发。**2026-12-21** 复核资料并修订样表。本站用本地表格工具重新打开保存的文件，在副本中做了 24 组重算，包括空格、缺项、同价不同单、误选副本和补单。没有运行桌面 Excel。
+
+[Claude Cowork 官方入门](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork)列举了从文件夹里的票据制作费用报告的用法。[OpenAI 的文件与表格说明](https://help.openai.com/en/articles/20001278-creating-and-editing-documents-spreadsheets-and-presentations-with-chatgpt)建议指明要保留的列和公式，交付前复查。条件求和可查 [Microsoft 的 SUMIF 示例](https://support.microsoft.com/zh-cn/excel/functions/sumif-function)。文中的票据、确认规则和表格由本站设计。
