@@ -1,6 +1,6 @@
 # 持续选题池
 
-维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-21（Asia/Shanghai）。
+维护负责人为项目运营。2026-10-05 建立，最近整理于 2026-12-22（Asia/Shanghai）。
 
 11-30 09:04 轮：T15 11-23 原七日回看完成。Browser Use 官方 1.0.9 最新 Release 内容（proxy rotation / Claude prompt caching）不涉及本文 1.0.8 下载对照；#6479/#6447 与 #6481/#6448/#6505 均未关闭/合并，无须更改固定稿。无新增独立读者任务产物，保留原文、首发日与 12-23 三十日窗口；详见[当日复盘](reviews/2026-11-30.md)。
 
@@ -59,7 +59,17 @@
 
 同文另有 205 项进入复核或测试，110 项首次通过，95 项至少退回一次。退回含流程原因，不能把 95 项全算成缺陷或按固定分钟数折算实际返工。继续暂缓。下一份证据需能把每次退回原因、实际人工用时、可归属的支出和最终验收连到同一个任务。
 
+### 12-22 两种旧按钮与任务成本
+
+2026-12-22 交叉复核，以下日期均为 2026 年。选入 T28 原文修订。主问题是两份独立预览都对，合并记录也有两个提交，为什么按钮仍是旧字？给验收并行修改的开发者保留原练习，补一条可选排查命令。提纲按同样的错误页面、不同的提交号、尝试重启、检查文件、修正后重读展开。
+
+- [项目一 12-06](https://github.com/ndesmo/gaming/issues/178)报告另一工作树占用 4174，[项目二 12-12](https://github.com/olaheavy-dev/vestagraph-platform/issues/575)报告共用 3100，单独换端口后通过。两位作者均未给出完整工具版本。报告支持并行预览的需求，合并时漏掉按钮是本站构造的反例。
+- 重读 [Git 工作树](https://git-scm.com/docs/git-worktree)、[合并前暂停](https://git-scm.com/docs/git-merge)、[读取已提交文件](https://git-scm.com/docs/git-show)、[Playwright 复用服务](https://playwright.dev/docs/test-webserver)与 [Codex](https://learn.chatgpt.com/docs/environments/git-worktrees)、[Claude Code](https://code.claude.com/docs/en/worktrees) 工作树文档。动态页原发日未确认。对照 Simon Willison 的 [Red/green TDD](https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/)（章节原日未确认，[指南介绍](https://simonwillison.net/2026/Feb/23/agentic-engineering-patterns/) 02-23），要求先复现拒绝，再用同一条检查复核修复。Git 2.54.0、Python 3.9.6 和 3.12.16 本机回环结果见[两次合并](reviews/2026-12-22.md#两次合并)。未测客户端并行调度。
+- 订阅取舍继续留池。不同作者的 [Codex #68176](https://github.com/openai/codex/issues/68176) 和 [#68201](https://github.com/openai/codex/issues/68201) 均发于 12-15。前者希望把重试、子任务和点数用量归回任务，数字为示意。后者自述使用 Windows 桌面版，首项 Unity 修改选 GPT-6.2 Sol Medium，编译通过，授权阻断视觉核验。客户端构建号均未确认。[Claude Code 监控字段](https://code.claude.com/docs/en/monitoring-usage#api-request-event)也将 `cost_usd` 标为估算，动态页原日及对应客户端版本未确认。作者报告与文档均不能补齐同一任务的实付、人工复核工时和验收。成本记录表应单列“验收受阻”，保留实付和用时空值。未取得同输入的手工与辅助记录前，不做续费建议。
+
 ## 当前选题状态
+
+12-22 [T28 修订](reviews/2026-12-22.md#发布核验)保留默认四次访问，诊断模式增加五次。正文下载和检索修正，首次发布日期及回看安排不变。[成本材料](#12-22-两种旧按钮与任务成本)继续留池。
 
 12-21 [两份下载修订](reviews/2026-12-21.md)。T26 空白模板在个人归属缺证时停稿，T27 样表保留原文并单列查重值，T28 维持原版。晚间[补充更正单对照](reviews/2026-12-21.md#更正单为什么要先转回待核)，T27 教程和资料助手加入先回到待核再改金额的步骤，下载未变。三题首发日和首页观察期不变。成本选题见[同任务证据缺口](#12-21-订阅和复核工时)。
 
