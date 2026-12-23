@@ -335,6 +335,8 @@
 
 下一步按实际首发 11-30/12-23 回看；真实模型自主任务、Cloud、Windows 和共享目录并发仍须对应条件另验，不将软件集成结果外推。
 
+**12-23 原首发三十日判断**：窗口为 11-23 至 12-22。重读 #6479 与 #6447，两帖仍 open，最后更新分别为 11-20、11-22；#6448、#6505、#6510 未合并，#6559 是慢下载测试线索，#6708 属 Cloud，均不能当作固定本地实验的正式修复。GitHub Release 与 PyPI 当前仍指向 1.0.12（12-08 UTC），与 12-19 固定实验一致。未出现独立读者任务产物或效果报告；GA4 完整单流报告不可得。保留正文、固定包和原边界，不延长窗口、不把作者报告或本站维护验收计作读者收益。详见[12-23 复盘](reviews/2026-12-23.md#browser-use-原首发三十日回看)。
+
 **11-21 晚间独立复核**：两原帖正文/全部评论、1.0.7 Release/PyPI 发行元数据与固定三文件同晨间，保留文件指纹，不重新下载/安装或重跑八组。#6481 head 从 `212b13c0f0ef4f51e8b5681fb7b05b94c06735a3` 前进到 `ec20cf71de8ecfe9528705ed68c75bc42a4046ba`，仍 open 未合并；新说明回应旧工作区权限影响新列表的贡献者夹具报告，测试数量/平台与修复仍属作者报告。外部该 head 的 test/lint/package/Docker smoke 检查另核成功，镜像发布 skipped、Mintlify neutral，不当维护者批准或 1.0.7 正式修复。#6448 head/正文/更新时间不变；不增加需求数或本站实测范围，仍待固定发行版的完整任务与可交付包，见[分支增量与边界](reviews/2026-11-21.md#t15分支有增量发行物与本站验证范围保持)。
 
 **11-21 收敛入口与新增需求**：当日读 [Files](https://docs.browser-use.com/open-source/files)、[Quickstart](https://docs.browser-use.com/open-source/quickstart)、[1.0.7 Release](https://github.com/browser-use/browser-use/releases/tag/1.0.7)（原发 11-20 20:01:20 UTC）；当前 PyPI 1.0.7 wheel 上传 11-21 01:55:19.747197 UTC，文档示例仍为 1.0.6，分别记。新增 [#6479](https://github.com/browser-use/browser-use/issues/6479)（wang1299，11-20 09:00:58 UTC，1.0.6 / Windows / fresh-local，作者报告 GUID 路径在完成命名后失效）与 [#6447](https://github.com/browser-use/browser-use/issues/6447)（adityajai119，11-17 05:56:35 UTC，1.0.6 交付链接校验，合成 FunctionModel 作者复现）；原文/全部评论与 REST 已核，两帖 open，#6481/#6448 open 未合并。两作者/两阶段不等于同一根因、本站效果或发生率；#6476 自报 0.11.13、#6480 远程 CDP 上传，排除作同入口需求。旧 #6368 新作者的模拟 Cloud 路径评论只作补充，不重复计问题。
@@ -617,6 +619,8 @@
 12-17 的 [2.4.421 提交](https://github.com/moldovancsaba/salesleadgenerator/commit/b9d7008429bafff41b13a78aaa65748183895b16)中，采集和 HTTP 重试两份源码与已测 2.4.412 逐字节一致。未运行新版。12-17 的 [#378](https://github.com/moldovancsaba/salesleadgenerator/issues/378) 和 [#380](https://github.com/moldovancsaba/salesleadgenerator/issues/380) 属同一 webhook 归属问题。[#988 的回复](https://github.com/anthropics/claude-ai-mcp/issues/988#issuecomment-7821005189)（原帖 09-05）与 [#1346 的回复](https://github.com/anthropics/claude-ai-mcp/issues/1346#issuecomment-7816163547)（原帖 11-22）均在 12-17，涉及权限或过滤。均未补足分页请求与重启游标对照，不另计同题需求。保留 2.4.390、2.4.391、2.4.412 三版 17 组本地结果与 12-16 核对日，不推断连接器的实际行为。
 
 [晚间复核](reviews/2026-12-18.md#晚间独立核验)重读两帖、三条回复和 Gmail 两份文档，正文未变。三版共六份源码与脚本记录的摘要一致。2.4.421 仍只做静态比较。以 Gmail 检索 n8n 仓库自 12-16 起有更新的记录，早间 32 条，晚间 34 条。新增命中的 [#48128](https://github.com/n8n-io/n8n/pull/48128)（12-18）讨论如何识别可自动化的工作，[#44487](https://github.com/n8n-io/n8n/pull/44487)（11-19）涉及原型保护。两项均未提供跨页漏采与重启记录，不增加需求计数。
+
+**12-23 首发七日判断**：只复核 12-16 至 12-22。项目 #357 仍为已关闭，维护者回复仍标注修复在 v2.4.391；#1389 在本窗口内无更新（最近一次作者报告是 12-06，仍 open），没有新的客户端回执、分页与重启对照或独立本站读者成果。保留 2.4.390、2.4.391、2.4.412 固定版本及 17 组本地结果，不重跑脚本、不把合成输入当效果。读者完成/收益和 GA4 单流报告不可得。详见[12-23 复盘](reviews/2026-12-23.md#邮件分页原首发七日回看)。
 
 ## T21：邮件 Agent 的处理覆盖率与只读对账
 
