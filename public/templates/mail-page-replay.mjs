@@ -326,7 +326,14 @@ function run() {
 }
 const [, , action, dir, index] = process.argv;
 if (action === 'prepare') await prepare();
-else if (action === 'run') run();
+else if (action === 'run') {
+  const missing = Object.values(pins).flatMap(([rev]) =>
+    files.map(file => join('source', rev, basename(file))).filter(file => !existsSync(file)));
+  if (missing.length) {
+    console.error('缺少固定源码，请在同一目录先运行 node mail-page-replay.mjs prepare');
+    process.exitCode = 2;
+  } else run();
+}
 else if (action === 'round' && /^mail-run-[a-zA-Z0-9]{6}[/\\]\d+-\d+-[a-z-]+$/.test(dir) && /^[123]$/.test(index)) {
   await round(dir, Number(index));
 } else {
