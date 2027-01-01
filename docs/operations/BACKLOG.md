@@ -4,7 +4,7 @@
 
 ## 01-01 维护
 
-- [依赖审计](reviews/2027-01-01.md)更新 minimatch，剩余 glob 关联项待兼容修复。晚间核远端检查。
+- [依赖审计](reviews/2027-01-01.md)更新 minimatch，剩余 glob 关联项待兼容修复。远端 Quality、Workers 均通过。
 
 ## 12-31 维护
 
