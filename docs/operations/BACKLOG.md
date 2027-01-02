@@ -4,7 +4,7 @@
 
 ## 01-02 维护
 
-- [glob 安全覆盖与邮件案例校订](reviews/2027-01-02.md)已本地验证。跨主版本覆盖见 [PR #7](https://github.com/modelsell/codex-study-club/pull/7)，Quality 已通过，待合并及正式页面核验。保留 01-15 与 01-19 回看。
+- [glob 安全覆盖与邮件案例校订](reviews/2027-01-02.md)已本地验证。跨主版本覆盖已由 [PR #7](https://github.com/modelsell/codex-study-club/pull/7) 合并，晚间主线检查和正式正文核验通过。后续跟踪上游兼容。保留 01-15 与 01-19 回看。
 
 ## 01-01 维护
 
